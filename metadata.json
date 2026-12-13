@@ -1,0 +1,6 @@
+{
+  "name": "RIDER Notification Customizer",
+  "description": "Android Notification Look & Animation Customizer with live preview, custom styles, entrance animations, and Kotlin integration guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
