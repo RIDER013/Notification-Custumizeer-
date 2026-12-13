@@ -1,32 +1,9 @@
 /*
- PremiumNotification.kt : 100 animation aani purna setup, ekach file madhe.
-
- 1) Juni PremiumBanner.kt, NotifService.kt aani MainActivity.kt kadhun taka.
- 2) Khalchi package line tumchya app chya package sarkhi kara.
- 3) AndroidManifest.xml madhe evdhe takayla lagte (Android la he file madhe deta yet nahi):
-
- <manifest ...>
-   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-   <application ...>
-     <activity android:name=".MainActivity" android:exported="true">
-       <intent-filter>
-         <action android:name="android.intent.action.MAIN" />
-         <category android:name="android.intent.category.LAUNCHER" />
-       </intent-filter>
-     </activity>
-     <service android:name=".NotifService" android:exported="true"
-         android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-       <intent-filter>
-         <action android:name="android.service.notification.NotificationListenerService" />
-       </intent-filter>
-     </service>
-   </application>
- </manifest>
+ PremiumNotification.kt : 100 animation aani purna setup engine.
 */
 package com.rider.notificationcustomizer
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
@@ -36,9 +13,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.PixelFormat
-import android.net.Uri
 import android.os.Build
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -50,36 +25,11 @@ import android.view.MotionEvent
 import android.view.WindowManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
-import android.widget.LinearLayout
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 // 0 = dar veli random animation.  1 te 100 = nehmi tich animation.
 private const val THEME = 0
-
-class MainActivity : Activity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(48, 200, 48, 48)
-        }
-        fun button(label: String, action: () -> Unit) =
-            layout.addView(Button(this).apply { text = label; setOnClickListener { action() } })
-
-        button("1. Overlay permission") {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-        }
-        button("2. Notification access") {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        }
-        button("3. Test animation") {
-            Overlay.show(applicationContext, "WhatsApp", "Rahul", "Aaj match kheluya ka?", null)
-        }
-        setContentView(layout)
-    }
-}
 
 class NotifService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -131,7 +81,7 @@ object Overlay {
             val data = JSONObject().put("app", app).put("title", title).put("msg", msg)
                 .put("icon", icon ?: "").put("theme", THEME).toString()
             val web = WebView(context)
-            web.setBackgroundColor(Color.TRANSPARENT)   // fakt animation disel
+            web.setBackgroundColor(Color.TRANSPARENT)
             web.settings.javaScriptEnabled = true
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
@@ -172,7 +122,6 @@ var path=(o,p)=>{o.beginPath();p.forEach((q,i)=>i?o.lineTo(q[0],q[1]):o.moveTo(q
 var lg=(o,a,b,d,e,s)=>{var l=o.createLinearGradient(a,b,d,e);s.forEach((q,i)=>l.addColorStop(i/(s.length-1),q));return l};
 var dot=(px,py,r)=>{g.beginPath();g.arc(px,py,Math.max(0,r),0,7);g.fill()};
 
-// 25 families: ornament, particle, symbol, then 4 x (name, light, mid, dark)
 var F=`crystal,snow,❄|Glacier,effdff,3cc8f0,06304f|Amethyst,fbeaff,c04cf0,2e0745|Emerald Ice,e2fff0,22d98a,043a26|Ruby Frost,ffe4ea,ff3d6e,3d0314
 flame,ember,♨|Inferno,fff2b0,ff6a00,3a0800|Blue Flame,e0f7ff,1f8bff,041450|Ghost Fire,eaffea,3dff8f,03301c|Purple Hellfire,ffe0ff,b02bff,1f0440
 bolt,spark,ϟ|Thunder God,e8f6ff,3d8bff,07103a|Golden Storm,fffbe0,ffc400,3a2600|Red Lightning,ffe0e0,ff2a3a,330006|Violet Volt,f3e6ff,9a5cff,160636
