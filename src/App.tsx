@@ -174,12 +174,7 @@ export default function App() {
       
       {/* Top Ribbon */}
       <header className="sticky top-0 z-40 flex items-center justify-between gap-4 px-6 py-3 bg-[#0e0c14]/90 backdrop-blur-md border-b border-[#231e36]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center text-white shadow-md shadow-purple-900/40">
-            <Zap className="w-3.5 h-3.5 fill-current" />
-          </div>
-          <span className="text-xs font-bold tracking-wider uppercase text-purple-200 font-mono">Customize Notifications</span>
-        </div>
+        <div />
 
         <div className="flex items-center gap-2 relative">
           <div className="relative apps-dropdown-container">
@@ -196,25 +191,44 @@ export default function App() {
                 <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-[#2a2442]">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-purple-300">
                     <Smartphone className="w-4 h-4 text-purple-400" />
-                    <span>Select Real App ({installedApps.length})</span>
+                    <span>Select App ({installedApps.length})</span>
                   </div>
-                  <button
-                    onClick={() => {
-                      try {
-                        const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
-                        if (bridge && bridge.requestPermission) {
-                          bridge.requestPermission({ type: 'notification' });
-                        } else {
-                          alert('To capture real device notifications, please enable Notification Access for this app in your Android Settings.');
+                  <div className="flex gap-1.5">
+                    <button
+                      onClick={() => {
+                        try {
+                          const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
+                          if (bridge && bridge.requestPermission) {
+                            bridge.requestPermission({ type: 'notification' });
+                          } else {
+                            alert('Please enable Notification Access in Android Settings.');
+                          }
+                        } catch (_) {
+                          alert('Please enable Notification Access in Android Settings.');
                         }
-                      } catch (_) {
-                        alert('To capture real device notifications, please enable Notification Access for this app in your Android Settings.');
-                      }
-                    }}
-                    className="text-[10px] font-semibold text-purple-400 hover:text-purple-300 underline"
-                  >
-                    Enable Access
-                  </button>
+                      }}
+                      className="text-[9px] font-semibold text-purple-400 hover:text-purple-300 underline"
+                    >
+                      Notif Perm
+                    </button>
+                    <button
+                      onClick={() => {
+                        try {
+                          const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
+                          if (bridge && bridge.requestPermission) {
+                            bridge.requestPermission({ type: 'overlay' });
+                          } else {
+                            alert('Please enable "Display over other apps" permission in Android Settings.');
+                          }
+                        } catch (_) {
+                          alert('Please enable "Display over other apps" permission in Android Settings.');
+                        }
+                      }}
+                      className="text-[9px] font-semibold text-purple-400 hover:text-purple-300 underline"
+                    >
+                      Display Perm
+                    </button>
+                  </div>
                 </div>
                 <div className="max-h-52 overflow-y-auto space-y-1 pr-1 custom-scrollbar mb-3">
                   {installedApps.map(app => {
@@ -396,7 +410,7 @@ export default function App() {
             {/* TAB 2: DESIGN EDITOR */}
             {activeEditorTab === 'design' && (
               <div className="space-y-4">
-                <div className="space-y-2 p-3 bg-purple-950/40 border border-purple-500/30 rounded-xl">
+                <div className="space-y-2 p-3 bg-[#000000] border border-[#2a2442] rounded-xl">
                   <span className="text-xs font-bold text-purple-200 block mb-2">Element Sizing & Scale</span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
@@ -462,7 +476,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="space-y-2 p-3 bg-purple-950/40 border border-purple-500/30 rounded-xl">
+                <div className="space-y-2 p-3 bg-[#000000] border border-[#2a2442] rounded-xl">
                   <span className="text-xs font-bold text-purple-200 block mb-2">3-Stage Timeline</span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
@@ -535,11 +549,17 @@ export default function App() {
       <div className="w-full max-w-5xl mx-auto px-4 pb-6">
         <button
           onClick={() => {
-            alert(`Notification style successfully set for ${appName}!`);
+            try {
+              const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
+              if (bridge && bridge.requestPermission) {
+                bridge.requestPermission({ type: 'overlay' });
+              }
+            } catch (_) {}
+            alert('Set successful');
           }}
           className="w-full py-3 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-bold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
         >
-          Set as {appName || 'App'}
+          Set
         </button>
       </div>
 
