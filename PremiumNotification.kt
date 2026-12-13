@@ -23,7 +23,7 @@
    </application>
  </manifest>
 */
-package com.example.premiumnotif
+package com.rider.notificationcustomizer
 
 import android.annotation.SuppressLint
 import android.app.Activity

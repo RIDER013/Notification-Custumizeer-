@@ -86,10 +86,13 @@ jobs:
             '
           fi
 
-      - name: Create Native Kotlin Services & Plugins
+      - name: Copy Native Kotlin Services & PremiumNotification
         run: |
-          KOTLIN_DIR="android/app/src/main/java/com/customizenotifications/app"
+          KOTLIN_DIR="android/app/src/main/java/com/rider/notificationcustomizer"
           mkdir -p "$KOTLIN_DIR"
+          if [ -f "PremiumNotification.kt" ]; then
+            cp PremiumNotification.kt "$KOTLIN_DIR/PremiumNotification.kt"
+          fi
           
           cat << 'EOF' > "$KOTLIN_DIR/CustomNotificationListenerService.kt"
           package com.customizenotifications.app
