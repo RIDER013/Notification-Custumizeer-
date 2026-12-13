@@ -1,6 +1,6 @@
 {
   "appId": "com.rider.notificationcustomizer",
-  "appName": "RIDER Notification Customizer",
+  "appName": "Customize Notifications",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
