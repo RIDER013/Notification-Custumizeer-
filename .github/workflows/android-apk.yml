@@ -41,131 +41,168 @@ jobs:
       - name: Generate Capacitor Assets
         run: npx @capacitor/assets generate --android || true
 
-      - name: Inject Android Manifest Permissions & Services
+      - name: Patch AndroidManifest and Inject Native Bridge
         run: |
-          MANIFEST_PATH="android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST_PATH" ]; then
-            echo "Injecting permissions and service into AndroidManifest.xml..."
-            python3 -c '
-            import xml.etree.ElementTree as ET
-            ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
-            tree = ET.parse("android/app/src/main/AndroidManifest.xml")
-            root = tree.getroot()
-            
-            perms = [
-                "android.permission.SYSTEM_ALERT_WINDOW",
-                "android.permission.POST_NOTIFICATIONS",
-                "android.permission.QUERY_ALL_PACKAGES",
-                "android.permission.FOREGROUND_SERVICE"
-            ]
-            for p in perms:
-                existing = root.findall(f".//uses-permission[@{{http://schemas.android.com/apk/res/android}}name=\"{p}\"]")
-                if not existing:
-                    elem = ET.Element("uses-permission", {"{http://schemas.android.com/apk/res/android}name": p})
-                    root.insert(0, elem)
-                    
-            app = root.find("application")
-            if app is not None:
-                service_found = False
-                for s in app.findall("service"):
-                    if s.get("{http://schemas.android.com/apk/res/android}name") == "com.customizenotifications.app.CustomNotificationListenerService":
-                        service_found = True
-                if not service_found:
-                    serv = ET.Element("service", {
-                        "{http://schemas.android.com/apk/res/android}name": "com.customizenotifications.app.CustomNotificationListenerService",
-                        "{http://schemas.android.com/apk/res/android}permission": "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
-                        "{http://schemas.android.com/apk/res/android}exported": "true"
-                    })
-                    intent_filter = ET.Element("intent-filter")
-                    action = ET.Element("action", {"{http://schemas.android.com/apk/res/android}name": "android.service.notification.NotificationListenerService"})
-                    intent_filter.append(action)
-                    serv.append(intent_filter)
-                    app.append(serv)
-                    
-            tree.write("android/app/src/main/AndroidManifest.xml", encoding="utf-8", xml_declaration=True)
-            '
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "SYSTEM_ALERT_WINDOW" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n    <application|' "$MANIFEST"
+          fi
+          if ! grep -q "QUERY_ALL_PACKAGES" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>\n    <application|' "$MANIFEST"
+          fi
+          if ! grep -q "CustomNotificationListenerService" "$MANIFEST"; then
+            sed -i 's|</application>|    <service android:name="com.rider.notificationcustomizer.CustomNotificationListenerService" android:label="RIDER Notification Service" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true">\n            <intent-filter>\n                <action android:name="android.service.notification.NotificationListenerService" />\n            </intent-filter>\n        </service>\n    </application>|' "$MANIFEST"
           fi
 
-      - name: Copy Native Kotlin Services & PremiumNotification
-        run: |
           KOTLIN_DIR="android/app/src/main/java/com/rider/notificationcustomizer"
           mkdir -p "$KOTLIN_DIR"
           if [ -f "PremiumNotification.kt" ]; then
-            cp PremiumNotification.kt "$KOTLIN_DIR/PremiumNotification.kt"
+            cp -f "PremiumNotification.kt" "$KOTLIN_DIR/PremiumNotification.kt"
           fi
-          
-          cat << 'EOF' > "$KOTLIN_DIR/CustomNotificationListenerService.kt"
-          package com.customizenotifications.app
-
-          import android.service.notification.NotificationListenerService
-          import android.service.notification.StatusBarNotification
-          import android.content.Intent
-
-          class CustomNotificationListenerService : NotificationListenerService() {
-              override fun onNotificationPosted(sbn: StatusBarNotification?) {
-                  super.onNotificationPosted(sbn)
-                  if (sbn == null) return
-                  val pkg = sbn.packageName
-                  val extras = sbn.notification.extras
-                  val title = extras.getCharSequence("android.title")?.toString() ?: ""
-                  val text = extras.getCharSequence("android.text")?.toString() ?: ""
-                  
-                  // Broadcast to Capacitor web view bridge
-                  val intent = Intent("com.customizenotifications.NOTIFICATION_EVENT")
-                  intent.putExtra("packageName", pkg)
-                  intent.putExtra("title", title)
-                  intent.putExtra("text", text)
-                  sendBroadcast(intent)
-              }
-          }
-          EOF
 
           cat << 'EOF' > "$KOTLIN_DIR/NotificationBridgePlugin.kt"
-          package com.customizenotifications.app
+          package com.rider.notificationcustomizer
 
-          import com.getcapacitor.Plugin
-          import com.getcapacitor.annotation.CapacitorPlugin
-          import com.getcapacitor.PluginMethod
-          import com.getcapacitor.PluginCall
-          import com.getcapacitor.JSObject
-          import com.getcapacitor.JSArray
           import android.content.Intent
-          import android.provider.Settings
           import android.content.pm.PackageManager
+          import android.net.Uri
+          import android.os.Build
+          import android.provider.Settings
+          import com.getcapacitor.JSArray
+          import com.getcapacitor.JSObject
+          import com.getcapacitor.Plugin
+          import com.getcapacitor.PluginCall
+          import com.getcapacitor.PluginMethod
+          import com.getcapacitor.annotation.CapacitorPlugin
 
           @CapacitorPlugin(name = "NotificationBridge")
           class NotificationBridgePlugin : Plugin() {
 
               @PluginMethod
-              fun openSettings(call: PluginCall) {
-                  val type = call.getString("type", "accessibility")
-                  val intent = if (type == "overlay") {
-                      Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+              fun checkPermissions(call: PluginCall) {
+                  val listeners = Settings.Secure.getString(
+                      context.contentResolver,
+                      "enabled_notification_listeners"
+                  )
+                  val hasNotif = !listeners.isNullOrEmpty() && listeners.contains(context.packageName)
+                  val hasOverlay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      Settings.canDrawOverlays(context)
                   } else {
-                      Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                      true
                   }
-                  activity.startActivity(intent)
-                  call.resolve()
+                  val ret = JSObject()
+                  ret.put("notificationAccess", hasNotif)
+                  ret.put("overlayAccess", hasOverlay)
+                  call.resolve(ret)
+              }
+
+              @PluginMethod
+              fun requestPermission(call: PluginCall) {
+                  val type = call.getString("type") ?: "notification"
+                  try {
+                      val intent = if (type == "overlay") {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                              Intent(
+                                  Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                  Uri.parse("package:${context.packageName}")
+                              )
+                          } else {
+                              Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+                          }
+                      } else {
+                          Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                      }
+                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                      context.startActivity(intent)
+                      call.resolve()
+                  } catch (e: Exception) {
+                      call.reject("Failed to open settings: ${e.message}")
+                  }
               }
 
               @PluginMethod
               fun getInstalledApps(call: PluginCall) {
-                  val pm = context.packageManager
-                  val packages = pm.getInstalledPackages(PackageManager.GET_META_DATA)
-                  val array = JSArray()
-                  for (pkg in packages) {
-                      val appInfo = pkg.applicationInfo
-                      if (appInfo != null) {
-                          val name = pm.getApplicationLabel(appInfo).toString()
+                  try {
+                      val pm = context.packageManager
+                      val mainIntent = Intent(Intent.ACTION_MAIN, null)
+                      mainIntent.addCategory(Intent.CATEGORY_LAUNCHER)
+                      val resolvedApps = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                          pm.queryIntentActivities(mainIntent, PackageManager.ResolveInfoFlags.of(0L))
+                      } else {
+                          @Suppress("DEPRECATION")
+                          pm.queryIntentActivities(mainIntent, 0)
+                      }
+                      val seen = HashSet<String>()
+                      val appList = mutableListOf<Pair<String, String>>()
+                      for (ri in resolvedApps) {
+                          val pkg = ri.activityInfo?.packageName ?: continue
+                          if (pkg == context.packageName || !seen.add(pkg)) continue
+                          val label = ri.loadLabel(pm)?.toString() ?: pkg
+                          appList.add(Pair(label, pkg))
+                      }
+                      if (appList.isEmpty()) {
+                          val installed = pm.getInstalledApplications(PackageManager.GET_META_DATA)
+                          for (app in installed) {
+                              if (pm.getLaunchIntentForPackage(app.packageName) != null && seen.add(app.packageName)) {
+                                  val label = pm.getApplicationLabel(app).toString()
+                                  appList.add(Pair(label, app.packageName))
+                              }
+                          }
+                      }
+                      appList.sortBy { it.first.lowercase() }
+                      val arr = JSArray()
+                      for ((name, pkg) in appList) {
                           val obj = JSObject()
                           obj.put("name", name)
-                          obj.put("packageName", pkg.packageName)
-                          array.put(obj)
+                          obj.put("packageName", pkg)
+                          arr.put(obj)
                       }
+                      val ret = JSObject()
+                      ret.put("apps", arr)
+                      call.resolve(ret)
+                  } catch (e: Exception) {
+                      call.reject("Failed to load installed apps: ${e.message}")
                   }
-                  val ret = JSObject()
-                  ret.put("apps", array)
-                  call.resolve(ret)
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$KOTLIN_DIR/CustomNotificationListenerService.kt"
+          package com.rider.notificationcustomizer
+
+          import android.app.Notification
+          import android.service.notification.NotificationListenerService
+          import android.service.notification.StatusBarNotification
+
+          class CustomNotificationListenerService : NotificationListenerService() {
+              override fun onNotificationPosted(sbn: StatusBarNotification?) {
+                  val n = sbn?.notification ?: return
+                  if (sbn.packageName == packageName || sbn.isOngoing) return
+                  if ((n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+                  val title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return
+                  val text = n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+                  val appName = try {
+                      packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
+                  } catch (e: Exception) {
+                      sbn.packageName
+                  }
+                  try {
+                      Overlay.show(applicationContext, title, text, appName, sbn.packageName)
+                  } catch (_: Exception) {}
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$KOTLIN_DIR/MainActivity.kt"
+          package com.rider.notificationcustomizer
+
+          import android.os.Bundle
+          import com.getcapacitor.BridgeActivity
+
+          class MainActivity : BridgeActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  registerPlugin(NotificationBridgePlugin::class.java)
+                  super.onCreate(savedInstanceState)
               }
           }
           EOF
@@ -174,10 +211,12 @@ jobs:
         run: npx cap sync android
 
       - name: Build Debug APK
-        working-directory: ./android
-        run: ./gradlew assembleDebug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
