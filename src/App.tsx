@@ -96,6 +96,7 @@ export default function App() {
     { name: 'Slack', packageName: 'com.Slack' },
     { name: 'LinkedIn', packageName: 'com.linkedin.android' }
   ]);
+  const [selectedAppPkg, setSelectedAppPkg] = useState('com.whatsapp');
 
   // Click Outside to close dropdown & fetch real apps via Capacitor bridge
   useEffect_(() => {
@@ -169,7 +170,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0e0c14] text-[#f3e8ff] flex flex-col selection:bg-purple-500/30 selection:text-purple-300">
+    <div className="min-h-screen bg-[#000000] text-[#f3e8ff] flex flex-col selection:bg-purple-500/30 selection:text-purple-300">
       
       {/* Top Ribbon */}
       <header className="sticky top-0 z-40 flex items-center justify-between gap-4 px-6 py-3 bg-[#0e0c14]/90 backdrop-blur-md border-b border-[#231e36]">
@@ -215,20 +216,45 @@ export default function App() {
                     Enable Access
                   </button>
                 </div>
-                <div className="max-h-56 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
-                  {installedApps.map(app => (
-                    <button
-                      key={app.packageName}
-                      onClick={() => {
-                        setAppName(app.name);
-                        setIsAppsDropdownOpen(false);
-                      }}
-                      className="w-full text-left py-1.5 px-2.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-purple-950/50 hover:text-white transition-all flex items-center justify-between"
-                    >
-                      <span className="truncate">{app.name}</span>
-                      <span className="text-[9px] font-mono text-slate-500 truncate max-w-[110px]">{app.packageName}</span>
-                    </button>
-                  ))}
+                <div className="max-h-52 overflow-y-auto space-y-1 pr-1 custom-scrollbar mb-3">
+                  {installedApps.map(app => {
+                    const isSelected = selectedAppPkg === app.packageName || appName === app.name;
+                    return (
+                      <button
+                        key={app.packageName}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedAppPkg(app.packageName);
+                          setAppName(app.name);
+                        }}
+                        className={`w-full text-left py-2 px-2.5 rounded-xl text-xs font-medium transition-all flex items-center justify-between ${
+                          isSelected ? 'bg-purple-600/30 border border-purple-500 text-white' : 'text-slate-200 hover:bg-purple-950/50 hover:text-white border border-transparent'
+                        }`}
+                      >
+                        <span className="truncate">{app.name}</span>
+                        {isSelected && <span className="text-purple-400 font-bold text-[10px]">SELECTED</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="pt-2 border-t border-[#2a2442] flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsAppsDropdownOpen(false)}
+                    className="px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-[#0e0c14] text-slate-400 hover:text-white border border-[#2a2442]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAppsDropdownOpen(false);
+                    }}
+                    className="px-4 py-1.5 text-[11px] font-bold rounded-lg bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-md shadow-purple-900/40"
+                  >
+                    Done
+                  </button>
                 </div>
               </div>
             )}
@@ -286,29 +312,7 @@ export default function App() {
         {/* LEFT / CENTER: Inline Live Preview & Active Editor */}
         <div className="flex-1 w-full space-y-4">
           
-          {/* Inline Live Preview Card */}
-          <div className="w-full max-w-md mx-auto space-y-2">
-            <NotificationCanvasPlayer
-              themeIndex={selectedThemeIndex}
-              appName={appName}
-              titleText={titleText}
-              messageText={messageText}
-              showIcon={showIcon}
-              showAppName={showAppName}
-              showTitle={showTitle}
-              showMessage={showMessage}
-              iconSize={iconSize}
-              appNameSize={appNameSize}
-              titleSize={titleSize}
-              messageSize={messageSize}
-              bgColor={bgColor}
-              bgOpacity={bgOpacity}
-              cornerRadius={cornerRadius}
-              borderStyle={borderStyle}
-              cardScale={cardScale / 100}
-              glowIntensity={glowIntensity}
-            />
-          </div>
+
 
           {/* Active Editor Panel */}
           <div className="w-full bg-[#151221]/50 border border-[#2a2442]/60 rounded-2xl p-4 sm:p-5">
@@ -458,46 +462,29 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="pt-1 space-y-2">
-                  <h4 className="text-[11px] font-bold text-white flex items-center gap-1">
-                    <Sliders className="w-3 h-3 text-purple-400" /> 3-Stage Timeline
-                  </h4>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-2.5 bg-[#0e0c14] border border-[#2a2442] rounded-xl space-y-1">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-bold text-purple-300">Scale</span>
-                        <span className="text-[10px] font-mono text-purple-400">{stage1Scale}%</span>
+                <div className="space-y-2 p-3 bg-purple-950/40 border border-purple-500/30 rounded-xl">
+                  <span className="text-xs font-bold text-purple-200 block mb-2">3-Stage Timeline</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-300 text-[11px]">Scale</span>
+                      <div className="flex items-center gap-2">
+                        <input type="range" min="60" max="100" value={stage1Scale} onChange={e => setStage1Scale(Number(e.target.value))} className="w-24 accent-purple-500 cursor-pointer" />
+                        <span className="text-[10px] font-mono text-purple-400 w-8">{stage1Scale}%</span>
                       </div>
-                      <input
-                        type="range" min="60" max="100" value={stage1Scale}
-                        onChange={e => setStage1Scale(Number(e.target.value))}
-                        className="w-full accent-purple-500 cursor-pointer"
-                      />
                     </div>
-
-                    <div className="p-2.5 bg-[#0e0c14] border border-[#2a2442] rounded-xl space-y-1">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-bold text-purple-300">Intensity</span>
-                        <span className="text-[10px] font-mono text-purple-400">{stage2Intensity}%</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-300 text-[11px]">Intensity</span>
+                      <div className="flex items-center gap-2">
+                        <input type="range" min="40" max="100" value={stage2Intensity} onChange={e => setStage2Intensity(Number(e.target.value))} className="w-24 accent-purple-500 cursor-pointer" />
+                        <span className="text-[10px] font-mono text-purple-400 w-8">{stage2Intensity}%</span>
                       </div>
-                      <input
-                        type="range" min="40" max="100" value={stage2Intensity}
-                        onChange={e => setStage2Intensity(Number(e.target.value))}
-                        className="w-full accent-purple-500 cursor-pointer"
-                      />
                     </div>
-
-                    <div className="p-2.5 bg-[#0e0c14] border border-[#2a2442] rounded-xl space-y-1">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-bold text-purple-300">Speed</span>
-                        <span className="text-[10px] font-mono text-purple-400">{stage3Speed}ms</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-300 text-[11px]">Speed</span>
+                      <div className="flex items-center gap-2">
+                        <input type="range" min="200" max="1000" step="50" value={stage3Speed} onChange={e => setStage3Speed(Number(e.target.value))} className="w-24 accent-purple-500 cursor-pointer" />
+                        <span className="text-[10px] font-mono text-purple-400 w-8">{stage3Speed}ms</span>
                       </div>
-                      <input
-                        type="range" min="200" max="1000" step="50" value={stage3Speed}
-                        onChange={e => setStage3Speed(Number(e.target.value))}
-                        className="w-full accent-purple-500 cursor-pointer"
-                      />
                     </div>
                   </div>
                 </div>
@@ -543,6 +530,18 @@ export default function App() {
         </div>
 
       </main>
+
+      {/* Bottom Set Button */}
+      <div className="w-full max-w-5xl mx-auto px-4 pb-6">
+        <button
+          onClick={() => {
+            alert(`Notification style successfully set for ${appName}!`);
+          }}
+          className="w-full py-3 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-bold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
+        >
+          Set as {appName || 'App'}
+        </button>
+      </div>
 
     </div>
   );
