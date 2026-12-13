@@ -1,5 +1,5 @@
 /*
- PremiumNotification.kt : Clean Boxless HUD (App Icon + Text + Ornaments, No Falling Particles).
+ PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Unique Themes per Notification.
 */
 package com.rider.notificationcustomizer
 
@@ -27,8 +27,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
-
-private const val THEME = 0
+import kotlin.math.abs
 
 class NotifService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -40,7 +39,11 @@ class NotifService : NotificationListenerService() {
         val app = try {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
         } catch (e: Exception) { "Notification" }
-        Overlay.show(applicationContext, app, title, text, icon(sbn.packageName)) { open(n.contentIntent) }
+        
+        // Dynamically compute unique theme index (1 to 100) based on package name and time
+        val uniqueTheme = (abs(sbn.packageName.hashCode() + sbn.postTime.toInt()) % 100) + 1
+        
+        Overlay.show(applicationContext, app, title, text, icon(sbn.packageName), uniqueTheme) { open(n.contentIntent) }
     }
 
     private fun icon(pkg: String): String? = try {
@@ -70,7 +73,7 @@ object Overlay {
     private var current: WebView? = null
 
     @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
-    fun show(context: Context, app: String, title: String, msg: String, icon: String?, onTap: () -> Unit = {}) {
+    fun show(context: Context, app: String, title: String, msg: String, icon: String?, theme: Int, onTap: () -> Unit = {}) {
         if (!Settings.canDrawOverlays(context)) return
         handler.post {
             val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -78,7 +81,7 @@ object Overlay {
             remove(wm)
 
             val data = JSONObject().put("app", app).put("title", title).put("msg", msg)
-                .put("icon", icon ?: "").put("theme", THEME).toString()
+                .put("icon", icon ?: "").put("theme", theme).toString()
             val web = WebView(context)
             web.setBackgroundColor(Color.TRANSPARENT)
             web.settings.javaScriptEnabled = true
@@ -193,10 +196,11 @@ function banner(t){
 var t0=0,raf=0;
 function put(){x.save();x.setTransform(S,0,0,S,0,0);x.drawImage(off,0,0,W,H);x.restore()}
 function play(i,data,loop,done){
-  th=T[i];info=data;cancelAnimationFrame(raf);t0=performance.now();
+  var themeIdx = data.theme > 0 ? data.theme - 1 : Math.floor(Math.random() * T.length);
+  th = T[themeIdx]; info = data; cancelAnimationFrame(raf); t0 = performance.now();
   var step=n=>{var t=Math.max(0,(n-t0)/1000);if(t>=4.6){x.clearRect(0,0,W*S,H*S);if(done)done();return}x.setTransform(S,0,0,S,0,0);x.clearRect(0,0,W,H);banner(Math.min(t+.3,3.6));put();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
 }
 
-function show(d){var go=()=>{var i=d.theme>0?Math.min(d.theme,T.length)-1:Math.floor(Math.random()*T.length);play(i,d,false)};
+function show(d){var go=()=>{var themeIdx = d.theme > 0 ? d.theme - 1 : Math.floor(Math.random() * T.length);var i = themeIdx;play(i,d,false)};
  if(d.icon){var im=new Image();im.onload=()=>{iconImg=im;go()};im.onerror=()=>{iconImg=null;go()};im.src=d.icon}else{iconImg=null;go()}}
 </script>"""

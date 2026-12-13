@@ -174,6 +174,7 @@ jobs:
           import android.app.Notification
           import android.service.notification.NotificationListenerService
           import android.service.notification.StatusBarNotification
+          import kotlin.math.abs
 
           class CustomNotificationListenerService : NotificationListenerService() {
             override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -187,8 +188,9 @@ jobs:
               } catch (e: Exception) {
                 sbn.packageName
               }
+              val uniqueTheme = (abs(sbn.packageName.hashCode() + sbn.postTime.toInt()) % 100) + 1
               try {
-                Overlay.show(applicationContext, appName, title, text, null)
+                Overlay.show(applicationContext, appName, title, text, null, uniqueTheme) {}
               } catch (_: Exception) {}
             }
           }
