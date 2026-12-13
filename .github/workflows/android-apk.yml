@@ -44,6 +44,9 @@ jobs:
       - name: Patch AndroidManifest and Inject Native Bridge
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "<queries>" "$MANIFEST"; then
+            sed -i 's|</manifest>|  <queries>\n    <intent>\n      <action android:name="android.intent.action.MAIN" />\n      <category android:name="android.intent.category.LAUNCHER" />\n    </intent>\n  </queries>\n</manifest>|' "$MANIFEST"
+          fi
           if ! grep -q "SYSTEM_ALERT_WINDOW" "$MANIFEST"; then
             sed -i 's|<application|<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n  <application|' "$MANIFEST"
           fi

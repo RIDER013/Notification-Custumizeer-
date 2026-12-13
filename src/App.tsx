@@ -78,8 +78,26 @@ export default function App() {
 
   // Installed Apps Dropdown State
   const [isAppsDropdownOpen, setIsAppsDropdownOpen] = useState(false);
+  const [installedApps, setInstalledApps] = useState<{ name: string; packageName: string }[]>([
+    { name: 'WhatsApp', packageName: 'com.whatsapp' },
+    { name: 'Instagram', packageName: 'com.instagram.android' },
+    { name: 'Telegram', packageName: 'org.telegram.messenger' },
+    { name: 'YouTube', packageName: 'com.google.android.youtube' },
+    { name: 'Gmail', packageName: 'com.google.android.gm' },
+    { name: 'Facebook', packageName: 'com.facebook.katana' },
+    { name: 'Twitter / X', packageName: 'com.twitter.android' },
+    { name: 'Spotify', packageName: 'com.spotify.music' },
+    { name: 'Netflix', packageName: 'com.netflix.mediaclient' },
+    { name: 'Discord', packageName: 'com.discord' },
+    { name: 'Snapchat', packageName: 'com.snapchat.android' },
+    { name: 'Google Pay', packageName: 'com.google.android.apps.nbu.paisa.user' },
+    { name: 'PhonePe', packageName: 'com.phonepe.app' },
+    { name: 'Paytm', packageName: 'net.one97.paytm' },
+    { name: 'Slack', packageName: 'com.Slack' },
+    { name: 'LinkedIn', packageName: 'com.linkedin.android' }
+  ]);
 
-  // Click Outside to close dropdown
+  // Click Outside to close dropdown & fetch real apps via Capacitor bridge
   useEffect_(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (!(event.target as HTMLElement).closest('.apps-dropdown-container')) {
@@ -87,6 +105,18 @@ export default function App() {
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
+
+    try {
+      const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
+      if (bridge && bridge.getInstalledApps) {
+        bridge.getInstalledApps().then((res: { apps?: { name: string; packageName: string }[] }) => {
+          if (res && res.apps && res.apps.length > 0) {
+            setInstalledApps(res.apps);
+          }
+        }).catch(() => {});
+      }
+    } catch (_) {}
+
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
@@ -161,22 +191,45 @@ export default function App() {
             </button>
 
             {isAppsDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-64 bg-[#151221] border border-[#2a2442] rounded-2xl shadow-2xl py-3 px-4 z-50 text-center">
-                <div className="flex items-center justify-center gap-2 mb-2 text-xs font-bold text-purple-300">
-                  <Smartphone className="w-4 h-4 text-purple-400" />
-                  <span>Installed Apps Bridge</span>
+              <div className="absolute right-0 mt-2 w-72 bg-[#151221] border border-[#2a2442] rounded-2xl shadow-2xl py-3 px-4 z-50 text-left">
+                <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-[#2a2442]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-purple-300">
+                    <Smartphone className="w-4 h-4 text-purple-400" />
+                    <span>Select Real App ({installedApps.length})</span>
+                  </div>
+                  <button
+                    onClick={() => {
+                      try {
+                        const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
+                        if (bridge && bridge.requestPermission) {
+                          bridge.requestPermission({ type: 'notification' });
+                        } else {
+                          alert('To capture real device notifications, please enable Notification Access for this app in your Android Settings.');
+                        }
+                      } catch (_) {
+                        alert('To capture real device notifications, please enable Notification Access for this app in your Android Settings.');
+                      }
+                    }}
+                    className="text-[10px] font-semibold text-purple-400 hover:text-purple-300 underline"
+                  >
+                    Enable Access
+                  </button>
                 </div>
-                <p className="text-[11px] text-slate-400 py-1 font-mono mb-2">
-                  Ready to connect device notifications & installed apps.
-                </p>
-                <button
-                  onClick={() => {
-                    alert('To capture real device notifications, please enable Notification Access for this app in your Android Settings.');
-                  }}
-                  className="w-full py-1.5 px-3 bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-semibold rounded-lg transition-all shadow-sm"
-                >
-                  Enable Notification Access
-                </button>
+                <div className="max-h-56 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
+                  {installedApps.map(app => (
+                    <button
+                      key={app.packageName}
+                      onClick={() => {
+                        setAppName(app.name);
+                        setIsAppsDropdownOpen(false);
+                      }}
+                      className="w-full text-left py-1.5 px-2.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-purple-950/50 hover:text-white transition-all flex items-center justify-between"
+                    >
+                      <span className="truncate">{app.name}</span>
+                      <span className="text-[9px] font-mono text-slate-500 truncate max-w-[110px]">{app.packageName}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
