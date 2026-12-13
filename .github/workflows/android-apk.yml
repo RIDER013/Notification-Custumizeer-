@@ -179,34 +179,7 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > "$KOTLIN_DIR/CustomNotificationListenerService.kt"
-          package com.rider.notificationcustomizer
 
-          import android.app.Notification
-          import android.service.notification.NotificationListenerService
-          import android.service.notification.StatusBarNotification
-          import kotlin.math.abs
-
-          class CustomNotificationListenerService : NotificationListenerService() {
-            override fun onNotificationPosted(sbn: StatusBarNotification?) {
-              val n = sbn?.notification ?: return
-              if (sbn.packageName == packageName || sbn.isOngoing) return
-              if ((n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
-              val title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return
-              val text = n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
-              val appName = try {
-                packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
-              } catch (e: Exception) {
-                sbn.packageName
-              }
-              val prefs = getSharedPreferences("NotificationPrefs", android.content.Context.MODE_PRIVATE)
-              val selectedTheme = prefs.getInt("selected_theme", 0) + 1
-              try {
-                Overlay.show(applicationContext, appName, title, text, null, selectedTheme) {}
-              } catch (_: Exception) {}
-            }
-          }
-          EOF
 
           cat << 'EOF' > "$KOTLIN_DIR/MainActivity.kt"
           package com.rider.notificationcustomizer
