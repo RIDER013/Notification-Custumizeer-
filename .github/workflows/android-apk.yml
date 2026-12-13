@@ -125,6 +125,14 @@ jobs:
             }
 
             @PluginMethod
+            fun saveTheme(call: PluginCall) {
+              val theme = call.getInt("theme") ?: 0
+              val prefs = context.getSharedPreferences("NotificationPrefs", android.content.Context.MODE_PRIVATE)
+              prefs.edit().putInt("selected_theme", theme).apply()
+              call.resolve()
+            }
+
+            @PluginMethod
             fun getInstalledApps(call: PluginCall) {
               try {
                 val pm = context.packageManager
@@ -191,9 +199,10 @@ jobs:
               } catch (e: Exception) {
                 sbn.packageName
               }
-              val uniqueTheme = (abs(sbn.packageName.hashCode() + sbn.postTime.toInt()) % 100) + 1
+              val prefs = getSharedPreferences("NotificationPrefs", android.content.Context.MODE_PRIVATE)
+              val selectedTheme = prefs.getInt("selected_theme", 0) + 1
               try {
-                Overlay.show(applicationContext, appName, title, text, null, uniqueTheme) {}
+                Overlay.show(applicationContext, appName, title, text, null, selectedTheme) {}
               } catch (_: Exception) {}
             }
           }
