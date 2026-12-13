@@ -1,5 +1,5 @@
 /*
- PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Unique Themes per Notification and System Notification Suppression.
+ PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Reliable Overlay Display.
 */
 package com.rider.notificationcustomizer
 
@@ -43,13 +43,8 @@ class NotifService : NotificationListenerService() {
         val app = try {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
         } catch (e: Exception) { "Notification" }
-        
-        // Cancel original system notification so only our custom animated overlay appears
-        try {
-            cancelNotification(sbn.key)
-        } catch (e: Exception) {}
 
-        // Read user's selected theme from SharedPreferences (defaults to selected theme)
+        // Read user's selected theme from SharedPreferences
         val prefs = getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
         val selectedTheme = prefs.getInt("selected_theme", 0) + 1
         
