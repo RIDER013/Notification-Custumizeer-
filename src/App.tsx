@@ -73,7 +73,10 @@ const NOTIFICATION_THEMES = T;
 
 export default function App() {
   const [activeEditorTab, setActiveEditorTab] = useState<'content' | 'design' | 'animation'>('content');
-  const [selectedThemeIndex, setSelectedThemeIndex] = useState(0);
+  const [selectedThemeIndex, setSelectedThemeIndex] = useState(() => {
+    const saved = localStorage.getItem('selected_theme_index');
+    return saved ? Number(saved) : 0;
+  });
   const currentTheme = NOTIFICATION_THEMES[selectedThemeIndex];
 
   useEffect(() => {
@@ -83,6 +86,7 @@ export default function App() {
         bridge.saveTheme({ theme: selectedThemeIndex });
       }
     } catch (_) {}
+    localStorage.setItem('selected_theme_index', String(selectedThemeIndex));
   }, [selectedThemeIndex]);
 
   // Installed Apps Dropdown State

@@ -1,5 +1,5 @@
 /*
- PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Reliable Overlay Display.
+ PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Selected Theme Persistence.
 */
 package com.rider.notificationcustomizer
 
@@ -33,7 +33,7 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import kotlin.math.abs
 
-class NotifService : NotificationListenerService() {
+class CustomNotificationListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val n = sbn.notification
         if (sbn.packageName == packageName || sbn.isOngoing) return
@@ -44,7 +44,7 @@ class NotifService : NotificationListenerService() {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
         } catch (e: Exception) { "Notification" }
 
-        // Read user's selected theme from SharedPreferences
+        // Read user's selected theme from SharedPreferences (ensures selected theme is used, never random)
         val prefs = getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
         val selectedTheme = prefs.getInt("selected_theme", 0) + 1
         
