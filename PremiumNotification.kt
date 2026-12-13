@@ -1,5 +1,5 @@
 /*
- PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Unique Themes per Notification.
+ PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Unique Themes per Notification and System Notification Suppression.
 */
 package com.rider.notificationcustomizer
 
@@ -25,6 +25,10 @@ import android.view.MotionEvent
 import android.view.WindowManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.getcapacitor.Plugin
+import com.getcapacitor.PluginCall
+import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.CapacitorPlugin
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import kotlin.math.abs
@@ -40,10 +44,16 @@ class NotifService : NotificationListenerService() {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
         } catch (e: Exception) { "Notification" }
         
-        // Dynamically compute unique theme index (1 to 100) based on package name and time
-        val uniqueTheme = (abs(sbn.packageName.hashCode() + sbn.postTime.toInt()) % 100) + 1
+        // Cancel original system notification so only our custom animated overlay appears
+        try {
+            cancelNotification(sbn.key)
+        } catch (e: Exception) {}
+
+        // Read user's selected theme from SharedPreferences (defaults to selected theme)
+        val prefs = getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
+        val selectedTheme = prefs.getInt("selected_theme", 0) + 1
         
-        Overlay.show(applicationContext, app, title, text, icon(sbn.packageName), uniqueTheme) { open(n.contentIntent) }
+        Overlay.show(applicationContext, app, title, text, icon(sbn.packageName), selectedTheme) { open(n.contentIntent) }
     }
 
     private fun icon(pkg: String): String? = try {
@@ -65,6 +75,53 @@ class NotifService : NotificationListenerService() {
                 intent.send(this, 0, null, null, null, null, o.toBundle())
             } else intent.send()
         } catch (e: PendingIntent.CanceledException) { }
+    }
+}
+
+@CapacitorPlugin(name = "NotificationBridge")
+class NotificationBridge : Plugin() {
+    @PluginMethod
+    fun requestPermission(call: PluginCall) {
+        val type = call.getString("type")
+        if (type == "overlay") {
+            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            call.resolve()
+        } else if (type == "notification") {
+            val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            call.resolve()
+        } else {
+            call.reject("Invalid permission type")
+        }
+    }
+
+    @PluginMethod
+    fun saveTheme(call: PluginCall) {
+        val theme = call.getInt("theme") ?: 0
+        val prefs = context.getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
+        prefs.edit().putInt("selected_theme", theme).apply()
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun getInstalledApps(call: PluginCall) {
+        val apps = org.json.JSONArray()
+        try {
+            val pm = context.packageManager
+            val packages = pm.getInstalledPackages(0)
+            for (p in packages) {
+                if (pm.getLaunchIntentForPackage(p.packageName) != null) {
+                    val name = p.applicationInfo?.loadLabel(pm)?.toString() ?: p.packageName
+                    val obj = JSONObject().put("name", name).put("packageName", p.packageName)
+                    apps.put(obj)
+                }
+            }
+        } catch (e: Exception) {}
+        val res = com.getcapacitor.JSObject().put("apps", apps)
+        call.resolve(res)
     }
 }
 
@@ -196,11 +253,11 @@ function banner(t){
 var t0=0,raf=0;
 function put(){x.save();x.setTransform(S,0,0,S,0,0);x.drawImage(off,0,0,W,H);x.restore()}
 function play(i,data,loop,done){
-  var themeIdx = data.theme > 0 ? data.theme - 1 : Math.floor(Math.random() * T.length);
-  th = T[themeIdx]; info = data; cancelAnimationFrame(raf); t0 = performance.now();
+  var themeIdx = data.theme > 0 ? data.theme - 1 : 0;
+  th = T[themeIdx % T.length]; info = data; cancelAnimationFrame(raf); t0 = performance.now();
   var step=n=>{var t=Math.max(0,(n-t0)/1000);if(t>=4.6){x.clearRect(0,0,W*S,H*S);if(done)done();return}x.setTransform(S,0,0,S,0,0);x.clearRect(0,0,W,H);banner(Math.min(t+.3,3.6));put();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
 }
 
-function show(d){var go=()=>{var themeIdx = d.theme > 0 ? d.theme - 1 : Math.floor(Math.random() * T.length);var i = themeIdx;play(i,d,false)};
+function show(d){var go=()=>{var themeIdx = d.theme > 0 ? d.theme - 1 : 0;var i = themeIdx;play(i,d,false)};
  if(d.icon){var im=new Image();im.onload=()=>{iconImg=im;go()};im.onerror=()=>{iconImg=null;go()};im.src=d.icon}else{iconImg=null;go()}}
 </script>"""

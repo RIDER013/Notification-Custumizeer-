@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Bell,
   Palette,
@@ -75,6 +75,15 @@ export default function App() {
   const [activeEditorTab, setActiveEditorTab] = useState<'content' | 'design' | 'animation'>('content');
   const [selectedThemeIndex, setSelectedThemeIndex] = useState(0);
   const currentTheme = NOTIFICATION_THEMES[selectedThemeIndex];
+
+  useEffect(() => {
+    try {
+      const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
+      if (bridge && bridge.saveTheme) {
+        bridge.saveTheme({ theme: selectedThemeIndex });
+      }
+    } catch (_) {}
+  }, [selectedThemeIndex]);
 
   // Installed Apps Dropdown State
   const [isAppsDropdownOpen, setIsAppsDropdownOpen] = useState(false);
