@@ -79,7 +79,7 @@ jobs:
               super.onCreate(savedInstanceState)
               try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                  NotificationListenerService.requestRebind(ComponentName(this, NotifService::class.java))
+                  NotificationListenerService.requestRebind(ComponentName(this, CustomNotificationListenerService::class.java))
                 }
               } catch (e: Exception) {}
             }
