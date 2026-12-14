@@ -98,16 +98,19 @@ open class NotifService : NotificationListenerService() {
             ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString() 
             ?: ""
 
-        // Read user's selected theme from direct file or SharedPreferences
+        // Read user's selected theme from cacheDir or SharedPreferences
         val themeIdx = try {
-            val file = File(filesDir, "theme.txt")
-            if (file.exists()) file.readText().trim().toInt() else -1
+            val file = File(cacheDir, "theme.txt")
+            if (file.exists()) file.readText().trim().toInt() else {
+                val file2 = File(applicationContext.cacheDir, "theme.txt")
+                if (file2.exists()) file2.readText().trim().toInt() else -1
+            }
         } catch (e: Exception) { -1 }
 
         val themeVal = if (themeIdx >= 0) {
             themeIdx
         } else {
-            val prefs = getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
+            val prefs = applicationContext.getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
             prefs.getInt("selected_theme", 0)
         }
         val selectedTheme = themeVal + 1
@@ -166,8 +169,10 @@ class NotificationBridge : Plugin() {
         val prefs = context.getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
         prefs.edit().putInt("selected_theme", theme).apply()
         try {
-            val file = File(context.filesDir, "theme.txt")
+            val file = File(context.cacheDir, "theme.txt")
             file.writeText(theme.toString())
+            val fileApp = File(context.applicationContext.cacheDir, "theme.txt")
+            fileApp.writeText(theme.toString())
         } catch (_: Exception) {}
         call.resolve()
     }
@@ -184,8 +189,11 @@ class NotificationBridge : Plugin() {
     fun testOverlay(call: PluginCall) {
         try {
             val themeIdx = try {
-                val file = File(context.filesDir, "theme.txt")
-                if (file.exists()) file.readText().trim().toInt() else -1
+                val file = File(context.cacheDir, "theme.txt")
+                if (file.exists()) file.readText().trim().toInt() else {
+                    val file2 = File(context.applicationContext.cacheDir, "theme.txt")
+                    if (file2.exists()) file2.readText().trim().toInt() else -1
+                }
             } catch (e: Exception) { -1 }
 
             val themeVal = if (themeIdx >= 0) {
@@ -354,13 +362,6 @@ var th=T[0],info={app:'',title:'',msg:''},iconImg=null;
 
 function ornament(o,t){
   var k=back((t-.5)/.5),L=th.L,M=th.M,D=th.D;g.save();g.lineCap='round';g.lineJoin='round';
-  const rot3D=(px,py,pz,angle)=>{const rad=angle,cos=Math.cos(rad),sin=Math.sin(rad),x1=px*cos-pz*sin,z1=px*sin+pz*cos;return{x:x1+230,y:py+110,z:z1}};
-  g.save();g.strokeStyle=M+'aa';g.lineWidth=1.5;g.shadowColor=M;g.shadowBlur=18;
-  var angle=t*2.5,size=35*k;
-  var pts=[[-size,-size,-size],[size,-size,-size],[size,size,-size],[-size,size,-size],[-size,-size,size],[size,-size,size],[size,size,size],[size,size,size]].map(p=>rot3D(p[0],p[1],p[2],angle));
-  var edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-  edges.forEach(e=>{var p1=pts[e[0]],p2=pts[e[1]];g.beginPath();g.moveTo(p1.x,p1.y);g.lineTo(p2.x,p2.y);g.stroke()});
-  g.restore();
   g.save();g.translate(230,110);g.rotate(t*1.5);g.strokeStyle=L;g.lineWidth=2;g.shadowColor=L;g.shadowBlur=20;g.beginPath();g.ellipse(0,0,Math.max(0.01,90*k),Math.max(0.01,35*k),t,0,6.28);g.stroke();g.restore();
   g.restore();
 }
@@ -371,13 +372,11 @@ function banner(t){
   g.clearRect(0,0,W,H);
 
   g.save();
-  g.fillStyle = 'rgba(12, 10, 20, 0.96)';
   g.strokeStyle = M;
   g.lineWidth = 2;
   g.shadowColor = M;
   g.shadowBlur = 18;
   roundedRect(g, 10, 10, W - 20, H - 20, 18);
-  g.fill();
   g.stroke();
   g.restore();
 
