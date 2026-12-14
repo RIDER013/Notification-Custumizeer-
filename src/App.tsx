@@ -202,27 +202,29 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#000000] text-[#f3e8ff] flex flex-col selection:bg-purple-500/30 selection:text-purple-300">
+    <div className="min-h-screen bg-[#000000] text-slate-100 flex flex-col selection:bg-sky-400/30 selection:text-sky-200">
       
       {/* Top Ribbon */}
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-4 px-6 py-3 bg-[#0e0c14]/90 backdrop-blur-md border-b border-[#231e36]">
-        <div />
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-4 px-6 py-3 bg-[#000000]/95 backdrop-blur-md border-b border-slate-800">
+        <span className="text-base font-extrabold tracking-widest bg-gradient-to-r from-white via-sky-200 to-sky-400 bg-clip-text text-transparent whitespace-nowrap shrink-0">
+          RIDER
+        </span>
 
         <div className="flex items-center gap-2 relative">
           <div className="relative apps-dropdown-container">
             <button
               onClick={() => setIsAppsDropdownOpen(!isAppsDropdownOpen)}
-              className="w-9 h-9 rounded-xl bg-[#151221] border border-[#2a2442] text-purple-300 flex items-center justify-center hover:bg-purple-950/40 transition-all shadow-sm"
+              className="w-10 h-10 rounded-xl bg-[#000000] border border-slate-800 text-sky-300 flex items-center justify-center hover:border-sky-400/60 hover:text-white transition-all shadow-sm"
               title="Installed Apps"
             >
               <ChevronDown className={`w-4 h-4 transition-transform ${isAppsDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isAppsDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-72 bg-[#151221] border border-[#2a2442] rounded-2xl shadow-2xl py-3 px-4 z-50 text-left">
-                <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-[#2a2442]">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-purple-300">
-                    <Smartphone className="w-4 h-4 text-purple-400" />
+              <div className="absolute right-0 mt-2 w-72 bg-[#000000] border border-slate-800 rounded-2xl shadow-2xl shadow-sky-950/40 py-3 px-4 z-50 text-left">
+                <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-800">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-sky-200">
+                    <Smartphone className="w-4 h-4 text-sky-400" />
                     <span>Select App ({installedApps.length})</span>
                   </div>
                   <div className="flex gap-1.5">
@@ -239,7 +241,7 @@ export default function App() {
                           alert('Please enable Notification Access in Android Settings.');
                         }
                       }}
-                      className="text-[9px] font-semibold text-purple-400 hover:text-purple-300 underline"
+                      className="text-[9px] font-semibold text-sky-300 hover:text-white underline"
                     >
                       Notif Perm
                     </button>
@@ -256,7 +258,7 @@ export default function App() {
                           alert('Please enable "Display over other apps" permission in Android Settings.');
                         }
                       }}
-                      className="text-[9px] font-semibold text-purple-400 hover:text-purple-300 underline"
+                      className="text-[9px] font-semibold text-sky-300 hover:text-white underline"
                     >
                       Display Perm
                     </button>
@@ -275,21 +277,21 @@ export default function App() {
                           setAppName(app.name);
                         }}
                         className={`w-full text-left py-2 px-2.5 rounded-xl text-xs font-medium transition-all flex items-center justify-between ${
-                          isSelected ? 'bg-purple-600/30 border border-purple-500 text-white' : 'text-slate-200 hover:bg-purple-950/50 hover:text-white border border-transparent'
+                          isSelected ? 'bg-sky-400/15 border border-sky-400/70 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                         }`}
                       >
                         <span className="truncate">{app.name}</span>
-                        {isSelected && <span className="text-purple-400 font-bold text-[10px]">SELECTED</span>}
+                        {isSelected && <span className="text-sky-300 font-bold text-[10px]">SELECTED</span>}
                       </button>
                     );
                   })}
                 </div>
-                <div className="pt-2 border-t border-[#2a2442] flex justify-end items-center">
+                <div className="pt-2 border-t border-slate-800 flex justify-end items-center">
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setIsAppsDropdownOpen(false)}
-                      className="px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-[#0e0c14] text-slate-400 hover:text-white border border-[#2a2442]"
+                      className="px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-[#000000] text-slate-300 hover:text-white border border-slate-800 hover:border-slate-600 transition-colors"
                     >
                       Cancel
                     </button>
@@ -298,7 +300,7 @@ export default function App() {
                       onClick={() => {
                         setIsAppsDropdownOpen(false);
                       }}
-                      className="px-4 py-1.5 text-[11px] font-bold rounded-lg bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-md shadow-purple-900/40"
+                      className="px-4 py-1.5 text-[11px] font-bold rounded-lg bg-gradient-to-r from-sky-400 via-sky-300 to-slate-100 text-slate-950 shadow-md shadow-sky-500/20 hover:brightness-105 transition-all"
                     >
                       Done
                     </button>
@@ -310,7 +312,7 @@ export default function App() {
 
           <button
             onClick={triggerTopDrop}
-            className="w-9 h-9 rounded-xl bg-gradient-to-r from-purple-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-purple-900/30 hover:opacity-95 transition-all active:scale-95"
+            className="w-10 h-10 rounded-xl bg-gradient-to-r from-sky-400 via-sky-300 to-slate-100 text-slate-950 flex items-center justify-center shadow-md shadow-sky-500/25 hover:brightness-105 transition-all active:scale-95"
             title="Test Notification"
           >
             <Play className="w-4 h-4 fill-current ml-0.5" />
@@ -363,7 +365,7 @@ export default function App() {
 
 
           {/* Active Editor Panel */}
-          <div className="w-full bg-[#151221]/50 border border-[#2a2442]/60 rounded-2xl p-4 sm:p-5">
+          <div className="w-full bg-[#000000] border border-slate-800 rounded-2xl p-4 sm:p-5">
             
             {/* TAB 1: CONTENT EDITOR */}
             {activeEditorTab === 'content' && (
@@ -375,7 +377,7 @@ export default function App() {
                       type="text"
                       value={appName}
                       onChange={e => setAppName(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[#0e0c14] border border-[#2a2442] rounded-lg text-xs text-white focus:outline-none focus:border-purple-500"
+                      className="w-full px-3 py-1.5 bg-[#000000] border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-sky-400 transition-colors"
                     />
                   </div>
 
@@ -385,7 +387,7 @@ export default function App() {
                       type="text"
                       value={titleText}
                       onChange={e => setTitleText(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[#0e0c14] border border-[#2a2442] rounded-lg text-xs text-white focus:outline-none focus:border-purple-500"
+                      className="w-full px-3 py-1.5 bg-[#000000] border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-sky-400 transition-colors"
                     />
                   </div>
 
@@ -395,28 +397,28 @@ export default function App() {
                       rows={2}
                       value={messageText}
                       onChange={e => setMessageText(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[#0e0c14] border border-[#2a2442] rounded-lg text-xs text-white focus:outline-none focus:border-purple-500 resize-none"
+                      className="w-full px-3 py-1.5 bg-[#000000] border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-sky-400 resize-none transition-colors"
                     />
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#2a2442]">
+                <div className="pt-2 border-t border-slate-800">
                   <label className="block text-[11px] font-medium text-slate-300 mb-2">Visible Elements</label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <label className="flex items-center gap-2 cursor-pointer bg-[#0e0c14] p-2 rounded-lg border border-[#2a2442] text-xs text-slate-300">
-                      <input type="checkbox" checked={showIcon} onChange={e => setShowIcon(e.target.checked)} className="accent-purple-500" />
+                    <label className="flex items-center gap-2 cursor-pointer bg-[#000000] p-2 rounded-lg border border-slate-800 hover:border-slate-700 text-xs text-slate-200 transition-colors">
+                      <input type="checkbox" checked={showIcon} onChange={e => setShowIcon(e.target.checked)} className="accent-sky-400" />
                       <span>App Icon</span>
                     </label>
-                    <label className="flex items-center gap-2 cursor-pointer bg-[#0e0c14] p-2 rounded-lg border border-[#2a2442] text-xs text-slate-300">
-                      <input type="checkbox" checked={showAppName} onChange={e => setShowAppName(e.target.checked)} className="accent-purple-500" />
+                    <label className="flex items-center gap-2 cursor-pointer bg-[#000000] p-2 rounded-lg border border-slate-800 hover:border-slate-700 text-xs text-slate-200 transition-colors">
+                      <input type="checkbox" checked={showAppName} onChange={e => setShowAppName(e.target.checked)} className="accent-sky-400" />
                       <span>App Name</span>
                     </label>
-                    <label className="flex items-center gap-2 cursor-pointer bg-[#0e0c14] p-2 rounded-lg border border-[#2a2442] text-xs text-slate-300">
-                      <input type="checkbox" checked={showTitle} onChange={e => setShowTitle(e.target.checked)} className="accent-purple-500" />
+                    <label className="flex items-center gap-2 cursor-pointer bg-[#000000] p-2 rounded-lg border border-slate-800 hover:border-slate-700 text-xs text-slate-200 transition-colors">
+                      <input type="checkbox" checked={showTitle} onChange={e => setShowTitle(e.target.checked)} className="accent-sky-400" />
                       <span>Title</span>
                     </label>
-                    <label className="flex items-center gap-2 cursor-pointer bg-[#0e0c14] p-2 rounded-lg border border-[#2a2442] text-xs text-slate-300">
-                      <input type="checkbox" checked={showMessage} onChange={e => setShowMessage(e.target.checked)} className="accent-purple-500" />
+                    <label className="flex items-center gap-2 cursor-pointer bg-[#000000] p-2 rounded-lg border border-slate-800 hover:border-slate-700 text-xs text-slate-200 transition-colors">
+                      <input type="checkbox" checked={showMessage} onChange={e => setShowMessage(e.target.checked)} className="accent-sky-400" />
                       <span>Message</span>
                     </label>
                   </div>
@@ -429,8 +431,10 @@ export default function App() {
                       <button
                         key={mode}
                         onClick={() => setLayoutMode(mode)}
-                        className={`py-1.5 text-[11px] font-semibold rounded-lg border capitalize ${
-                          layoutMode === mode ? 'bg-purple-500/20 text-purple-300 border-purple-500' : 'bg-[#0e0c14] text-slate-400 border-[#2a2442]'
+                        className={`py-1.5 text-[11px] font-semibold rounded-lg border capitalize transition-all ${
+                          layoutMode === mode
+                            ? 'bg-gradient-to-r from-sky-400/20 to-slate-100/15 text-white border-sky-400/70'
+                            : 'bg-[#000000] text-slate-400 hover:text-white border-slate-800'
                         }`}
                       >
                         {mode}
@@ -444,44 +448,44 @@ export default function App() {
             {/* TAB 2: DESIGN EDITOR */}
             {activeEditorTab === 'design' && (
               <div className="space-y-4">
-                <div className="space-y-2 p-3 bg-[#000000] border border-[#2a2442] rounded-xl">
-                  <span className="text-xs font-bold text-purple-200 block mb-2">Element Sizing & Scale</span>
+                <div className="space-y-2 p-3 bg-[#000000] border border-slate-800 rounded-xl">
+                  <span className="text-xs font-bold text-sky-100 block mb-2">Element Sizing & Scale</span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-300 text-[11px]">Card Scale</span>
                       <div className="flex items-center gap-2">
-                        <input type="range" min="70" max="130" value={cardScale} onChange={e => setCardScale(Number(e.target.value))} className="w-24 accent-purple-500 cursor-pointer" />
-                        <span className="text-[10px] font-mono text-purple-400 w-8">{cardScale}%</span>
+                        <input type="range" min="70" max="130" value={cardScale} onChange={e => setCardScale(Number(e.target.value))} className="w-24 accent-sky-400 cursor-pointer" />
+                        <span className="text-[10px] font-mono tabular-nums text-sky-300 w-8">{cardScale}%</span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-300 text-[11px]">Glow Intensity</span>
                       <div className="flex items-center gap-2">
-                        <input type="range" min="0" max="150" value={glowIntensity} onChange={e => setGlowIntensity(Number(e.target.value))} className="w-24 accent-purple-500 cursor-pointer" />
-                        <span className="text-[10px] font-mono text-purple-400 w-8">{glowIntensity}%</span>
+                        <input type="range" min="0" max="150" value={glowIntensity} onChange={e => setGlowIntensity(Number(e.target.value))} className="w-24 accent-sky-400 cursor-pointer" />
+                        <span className="text-[10px] font-mono tabular-nums text-sky-300 w-8">{glowIntensity}%</span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-300 text-[11px]">Icon Size</span>
-                      <input type="range" min="24" max="56" value={iconSize} onChange={e => setIconSize(Number(e.target.value))} className="w-28 accent-purple-500 cursor-pointer" />
+                      <input type="range" min="24" max="56" value={iconSize} onChange={e => setIconSize(Number(e.target.value))} className="w-28 accent-sky-400 cursor-pointer" />
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-300 text-[11px]">App Name Size</span>
-                      <input type="range" min="9" max="18" value={appNameSize} onChange={e => setAppNameSize(Number(e.target.value))} className="w-28 accent-purple-500 cursor-pointer" />
+                      <input type="range" min="9" max="18" value={appNameSize} onChange={e => setAppNameSize(Number(e.target.value))} className="w-28 accent-sky-400 cursor-pointer" />
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-300 text-[11px]">Title Size</span>
-                      <input type="range" min="9" max="18" value={titleSize} onChange={e => setTitleSize(Number(e.target.value))} className="w-28 accent-purple-500 cursor-pointer" />
+                      <input type="range" min="9" max="18" value={titleSize} onChange={e => setTitleSize(Number(e.target.value))} className="w-28 accent-sky-400 cursor-pointer" />
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-300 text-[11px]">Message Size</span>
-                      <input type="range" min="8" max="16" value={messageSize} onChange={e => setMessageSize(Number(e.target.value))} className="w-28 accent-purple-500 cursor-pointer" />
+                      <input type="range" min="8" max="16" value={messageSize} onChange={e => setMessageSize(Number(e.target.value))} className="w-28 accent-sky-400 cursor-pointer" />
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-2 p-3 bg-[#000000] border border-[#2a2442] rounded-xl">
-                  <span className="text-xs font-bold text-purple-200 block mb-2">Notification Position</span>
+                <div className="space-y-2 p-3 bg-[#000000] border border-slate-800 rounded-xl">
+                  <span className="text-xs font-bold text-sky-100 block mb-2">Notification Position</span>
                   <div className="grid grid-cols-3 gap-2">
                     {(['top', 'center', 'bottom'] as const).map(pos => (
                       <button
@@ -489,8 +493,8 @@ export default function App() {
                         onClick={() => setNotificationPosition(pos)}
                         className={`py-2 text-xs font-semibold rounded-lg border capitalize transition-all ${
                           notificationPosition === pos
-                            ? 'bg-purple-500/25 text-purple-200 border-purple-500 ring-1 ring-purple-500/40'
-                            : 'bg-[#0e0c14] text-slate-400 hover:text-white border-[#2a2442]'
+                            ? 'bg-gradient-to-r from-sky-400/20 to-slate-100/15 text-white border-sky-400/70 ring-1 ring-sky-400/30'
+                            : 'bg-[#000000] text-slate-400 hover:text-white border-slate-800'
                         }`}
                       >
                         {pos}
@@ -517,8 +521,8 @@ export default function App() {
                         style={{ borderLeft: `4px solid ${theme.mid}` }}
                         className={`p-2 rounded-lg border text-left transition-all flex items-center justify-between ${
                           selectedThemeIndex === idx
-                            ? 'bg-purple-500/25 border-purple-500 text-purple-200 ring-1 ring-purple-500/40 font-semibold'
-                            : 'bg-[#0e0c14] border-[#2a2442] text-slate-400 hover:text-white'
+                            ? 'bg-sky-400/15 border-sky-400 text-white ring-1 ring-sky-300/40 font-semibold'
+                            : 'bg-[#000000] border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
                         }`}
                       >
                         <span className="text-[11px] truncate">{theme.name}</span>
@@ -528,28 +532,28 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="space-y-2 p-3 bg-[#000000] border border-[#2a2442] rounded-xl">
-                  <span className="text-xs font-bold text-purple-200 block mb-2">3-Stage Timeline</span>
+                <div className="space-y-2 p-3 bg-[#000000] border border-slate-800 rounded-xl">
+                  <span className="text-xs font-bold text-sky-100 block mb-2">3-Stage Timeline</span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-300 text-[11px]">Scale</span>
                       <div className="flex items-center gap-2">
-                        <input type="range" min="60" max="100" value={stage1Scale} onChange={e => setStage1Scale(Number(e.target.value))} className="w-24 accent-purple-500 cursor-pointer" />
-                        <span className="text-[10px] font-mono text-purple-400 w-8">{stage1Scale}%</span>
+                        <input type="range" min="60" max="100" value={stage1Scale} onChange={e => setStage1Scale(Number(e.target.value))} className="w-24 accent-sky-400 cursor-pointer" />
+                        <span className="text-[10px] font-mono tabular-nums text-sky-300 w-8">{stage1Scale}%</span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-300 text-[11px]">Intensity</span>
                       <div className="flex items-center gap-2">
-                        <input type="range" min="40" max="100" value={stage2Intensity} onChange={e => setStage2Intensity(Number(e.target.value))} className="w-24 accent-purple-500 cursor-pointer" />
-                        <span className="text-[10px] font-mono text-purple-400 w-8">{stage2Intensity}%</span>
+                        <input type="range" min="40" max="100" value={stage2Intensity} onChange={e => setStage2Intensity(Number(e.target.value))} className="w-24 accent-sky-400 cursor-pointer" />
+                        <span className="text-[10px] font-mono tabular-nums text-sky-300 w-8">{stage2Intensity}%</span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-300 text-[11px]">Speed</span>
                       <div className="flex items-center gap-2">
-                        <input type="range" min="200" max="1000" step="50" value={stage3Speed} onChange={e => setStage3Speed(Number(e.target.value))} className="w-24 accent-purple-500 cursor-pointer" />
-                        <span className="text-[10px] font-mono text-purple-400 w-8">{stage3Speed}ms</span>
+                        <input type="range" min="200" max="1000" step="50" value={stage3Speed} onChange={e => setStage3Speed(Number(e.target.value))} className="w-24 accent-sky-400 cursor-pointer" />
+                        <span className="text-[10px] font-mono tabular-nums text-sky-300 w-8">{stage3Speed}ms</span>
                       </div>
                     </div>
                   </div>
@@ -562,33 +566,33 @@ export default function App() {
         </div>
 
         {/* RIGHT SIDE: Compact Vertical Tab Bar */}
-        <div className="w-full lg:w-48 flex lg:flex-col gap-2 p-1.5 bg-[#151221]/80 border border-[#2a2442] rounded-xl shrink-0">
+        <div className="w-full lg:w-48 flex lg:flex-col gap-2 p-1.5 bg-[#000000] border border-slate-800 rounded-xl shrink-0">
           <button
             onClick={() => setActiveEditorTab('content')}
-            className={`flex-1 lg:flex-initial py-2.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center lg:justify-start gap-2 ${
+            className={`flex-1 lg:flex-initial py-2.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center lg:justify-start gap-2 whitespace-nowrap ${
               activeEditorTab === 'content'
-                ? 'bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-gradient-to-r from-sky-400 via-sky-300 to-slate-100 text-slate-950 shadow-md shadow-sky-500/20'
+                : 'text-slate-400 hover:text-sky-200'
             }`}
           >
             <Layers className="w-3.5 h-3.5" /> Content
           </button>
           <button
             onClick={() => setActiveEditorTab('design')}
-            className={`flex-1 lg:flex-initial py-2.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center lg:justify-start gap-2 ${
+            className={`flex-1 lg:flex-initial py-2.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center lg:justify-start gap-2 whitespace-nowrap ${
               activeEditorTab === 'design'
-                ? 'bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-gradient-to-r from-sky-400 via-sky-300 to-slate-100 text-slate-950 shadow-md shadow-sky-500/20'
+                : 'text-slate-400 hover:text-sky-200'
             }`}
           >
             <Palette className="w-3.5 h-3.5" /> Design
           </button>
           <button
             onClick={() => setActiveEditorTab('animation')}
-            className={`flex-1 lg:flex-initial py-2.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center lg:justify-start gap-2 ${
+            className={`flex-1 lg:flex-initial py-2.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center lg:justify-start gap-2 whitespace-nowrap ${
               activeEditorTab === 'animation'
-                ? 'bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-gradient-to-r from-sky-400 via-sky-300 to-slate-100 text-slate-950 shadow-md shadow-sky-500/20'
+                : 'text-slate-400 hover:text-sky-200'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" /> Animation
@@ -622,7 +626,7 @@ export default function App() {
             } catch (_) {}
             alert('Fill saved successfully');
           }}
-          className="flex-1 py-2.5 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
+          className="flex-1 py-2.5 bg-gradient-to-r from-sky-400 via-sky-300 to-slate-100 hover:brightness-105 text-slate-950 font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-sky-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
         >
           Save Fill
         </button>
@@ -637,7 +641,7 @@ export default function App() {
             } catch (_) {}
             alert('Set successful');
           }}
-          className="px-6 py-2.5 bg-[#151221] hover:bg-purple-950/40 text-purple-300 border border-[#2a2442] font-semibold text-xs rounded-xl shadow-md transition-all flex items-center justify-center"
+          className="px-6 py-2.5 bg-[#000000] hover:bg-sky-400/10 text-sky-200 hover:text-white border border-sky-300/40 font-semibold text-xs rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center whitespace-nowrap"
         >
           Set
         </button>
