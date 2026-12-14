@@ -1,5 +1,5 @@
 /*
- PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Visible Glassmorphism Card Background and Reliable Overlay Rendering.
+ PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with setInterval Animation Loop for Background WebViews.
 */
 package com.rider.notificationcustomizer
 
@@ -262,7 +262,6 @@ function banner(t){
   g.setTransform(S,0,0,S,0,0);
   g.clearRect(0,0,W,H);
 
-  // Draw sleek glassmorphism card background so notification is 100% visible and never invisible over other apps
   g.save();
   g.fillStyle = 'rgba(12, 10, 20, 0.96)';
   g.strokeStyle = M;
@@ -301,11 +300,25 @@ function banner(t){
   g.restore();g.restore();
 }
 
-var t0=0,raf=0;
+var t0=0;
 function play(i,data,loop,done){
   var themeIdx = data.theme > 0 ? data.theme - 1 : 0;
-  th = T[themeIdx % T.length]; info = data; cancelAnimationFrame(raf); t0 = performance.now();
-  var step=n=>{var t=Math.max(0,(n-t0)/1000);if(t>=4.6){x.clearRect(0,0,W*S,H*S);if(done)done();return}x.setTransform(S,0,0,S,0,0);x.clearRect(0,0,W,H);banner(Math.min(t+.3,3.6));put();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
+  th = T[themeIdx % T.length]; info = data; t0 = performance.now();
+  if(window._iv) clearInterval(window._iv);
+  window._iv = setInterval(()=>{
+    var n = performance.now();
+    var t = Math.max(0,(n-t0)/1000);
+    if(t>=4.6){
+      clearInterval(window._iv);
+      x.clearRect(0,0,W*S,H*S);
+      if(done)done();
+      return;
+    }
+    x.setTransform(S,0,0,S,0,0);
+    x.clearRect(0,0,W,H);
+    banner(Math.min(t+.3,3.6));
+    put();
+  }, 16);
 }
 
 function show(d){var go=()=>{var themeIdx = d.theme > 0 ? d.theme - 1 : 0;var i = themeIdx;play(i,d,false)};
