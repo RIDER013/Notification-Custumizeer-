@@ -272,25 +272,7 @@ export default function App() {
                     );
                   })}
                 </div>
-                <div className="pt-2 border-t border-[#2a2442] flex justify-between items-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      try {
-                        const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
-                        if (bridge && bridge.testOverlay) {
-                          bridge.testOverlay();
-                        } else {
-                          alert('Test overlay is available on the installed Android app.');
-                        }
-                      } catch (_) {
-                        alert('Test overlay is available on the installed Android app.');
-                      }
-                    }}
-                    className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg bg-purple-600/30 text-purple-300 hover:bg-purple-600/50 border border-purple-500/50"
-                  >
-                    Test Native
-                  </button>
+                <div className="pt-2 border-t border-[#2a2442] flex justify-end items-center">
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -603,8 +585,30 @@ export default function App() {
 
       </main>
 
-      {/* Bottom Set Button */}
-      <div className="w-full max-w-5xl mx-auto px-4 pb-6">
+      {/* Bottom Action Buttons */}
+      <div className="w-full max-w-5xl mx-auto px-4 pb-6 flex gap-3">
+        <button
+          onClick={() => {
+            try {
+              const saveData = {
+                themeIndex: selectedThemeIndex,
+                themeName: currentTheme.name,
+                position: notificationPosition,
+                timestamp: Date.now()
+              };
+              localStorage.setItem('saved_fill', JSON.stringify(saveData));
+              const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
+              if (bridge && bridge.saveTheme) {
+                bridge.saveTheme({ theme: selectedThemeIndex });
+              }
+            } catch (_) {}
+            alert('Fill saved successfully');
+          }}
+          className="flex-1 py-2.5 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
+        >
+          Save Fill
+        </button>
+
         <button
           onClick={() => {
             try {
@@ -615,7 +619,7 @@ export default function App() {
             } catch (_) {}
             alert('Set successful');
           }}
-          className="w-full py-3 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-bold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
+          className="px-6 py-2.5 bg-[#151221] hover:bg-purple-950/40 text-purple-300 border border-[#2a2442] font-semibold text-xs rounded-xl shadow-md transition-all flex items-center justify-center"
         >
           Set
         </button>

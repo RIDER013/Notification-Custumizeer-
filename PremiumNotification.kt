@@ -38,6 +38,7 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.File
 import kotlin.math.abs
 
 open class NotifService : NotificationListenerService() {
@@ -97,9 +98,19 @@ open class NotifService : NotificationListenerService() {
             ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString() 
             ?: ""
 
-        // Read user's selected theme from SharedPreferences
-        val prefs = getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
-        val selectedTheme = prefs.getInt("selected_theme", 0) + 1
+        // Read user's selected theme from direct file or SharedPreferences
+        val themeIdx = try {
+            val file = File(filesDir, "theme.txt")
+            if (file.exists()) file.readText().trim().toInt() else -1
+        } catch (e: Exception) { -1 }
+
+        val themeVal = if (themeIdx >= 0) {
+            themeIdx
+        } else {
+            val prefs = getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
+            prefs.getInt("selected_theme", 0)
+        }
+        val selectedTheme = themeVal + 1
         
         Overlay.show(applicationContext, app, title, text, icon(sbn.packageName), selectedTheme) { open(n.contentIntent) }
     }
@@ -154,6 +165,10 @@ class NotificationBridge : Plugin() {
         val theme = call.getInt("theme") ?: 0
         val prefs = context.getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
         prefs.edit().putInt("selected_theme", theme).apply()
+        try {
+            val file = File(context.filesDir, "theme.txt")
+            file.writeText(theme.toString())
+        } catch (_: Exception) {}
         call.resolve()
     }
 
@@ -168,8 +183,18 @@ class NotificationBridge : Plugin() {
     @PluginMethod
     fun testOverlay(call: PluginCall) {
         try {
-            val prefs = context.getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
-            val selectedTheme = prefs.getInt("selected_theme", 0) + 1
+            val themeIdx = try {
+                val file = File(context.filesDir, "theme.txt")
+                if (file.exists()) file.readText().trim().toInt() else -1
+            } catch (e: Exception) { -1 }
+
+            val themeVal = if (themeIdx >= 0) {
+                themeIdx
+            } else {
+                val prefs = context.getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
+                prefs.getInt("selected_theme", 0)
+            }
+            val selectedTheme = themeVal + 1
             Overlay.show(context, "Test App", "Test Title", "This is a test notification overlay!", null, selectedTheme) {}
             call.resolve()
         } catch (e: Exception) {
