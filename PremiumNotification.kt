@@ -37,7 +37,7 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import kotlin.math.abs
 
-class NotifService : NotificationListenerService() {
+open class NotifService : NotificationListenerService() {
     override fun onCreate() {
         super.onCreate()
         try {
@@ -125,18 +125,6 @@ class NotifService : NotificationListenerService() {
 
 // Alias for compatibility with workflow manifest if referencing CustomNotificationListenerService
 class CustomNotificationListenerService : NotifService()
-
-class MainActivity : BridgeActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        registerPlugin(NotificationBridge::class.java)
-        super.onCreate(savedInstanceState)
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                NotificationListenerService.requestRebind(ComponentName(this, NotifService::class.java))
-            }
-        } catch (e: Exception) {}
-    }
-}
 
 @CapacitorPlugin(name = "NotificationBridge")
 class NotificationBridge : Plugin() {
