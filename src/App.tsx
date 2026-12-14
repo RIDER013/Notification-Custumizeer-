@@ -75,27 +75,38 @@ const NOTIFICATION_THEMES = T;
 export default function App() {
   const [activeEditorTab, setActiveEditorTab] = useState<'content' | 'design' | 'animation'>('content');
   const [selectedThemeIndex, setSelectedThemeIndex] = useState(() => {
+    const savedName = localStorage.getItem('selected_theme_name');
+    if (savedName) {
+      const idx = NOTIFICATION_THEMES.findIndex(t => t.name === savedName);
+      if (idx >= 0) return idx;
+    }
     const saved = localStorage.getItem('selected_theme_index');
-    return saved ? Number(saved) : 0;
+    const parsed = saved ? Number(saved) : 0;
+    return parsed >= 0 && parsed < NOTIFICATION_THEMES.length ? parsed : 0;
   });
   const [notificationPosition, setNotificationPosition] = useState<'top' | 'center' | 'bottom'>(() => {
     return (localStorage.getItem('notification_position') as any) || 'top';
   });
-  const currentTheme = NOTIFICATION_THEMES[selectedThemeIndex];
+  const currentTheme = NOTIFICATION_THEMES[selectedThemeIndex] || NOTIFICATION_THEMES[0];
 
   useEffect(() => {
     try {
       const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
       if (bridge && bridge.saveTheme) {
-        bridge.saveTheme({ theme: selectedThemeIndex });
+        bridge.saveTheme({
+          themeName: currentTheme.name,
+          themeId: currentTheme.name,
+          theme: selectedThemeIndex
+        });
       }
       if (bridge && bridge.savePosition) {
         bridge.savePosition({ position: notificationPosition });
       }
     } catch (_) {}
+    localStorage.setItem('selected_theme_name', currentTheme.name);
     localStorage.setItem('selected_theme_index', String(selectedThemeIndex));
     localStorage.setItem('notification_position', notificationPosition);
-  }, [selectedThemeIndex, notificationPosition]);
+  }, [selectedThemeIndex, currentTheme.name, notificationPosition]);
 
   // Installed Apps Dropdown State
   const [isAppsDropdownOpen, setIsAppsDropdownOpen] = useState(false);
@@ -598,9 +609,15 @@ export default function App() {
                 timestamp: Date.now()
               };
               localStorage.setItem('saved_fill', JSON.stringify(saveData));
+              localStorage.setItem('selected_theme_name', currentTheme.name);
+              localStorage.setItem('selected_theme_index', String(selectedThemeIndex));
               const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
               if (bridge && bridge.saveTheme) {
-                bridge.saveTheme({ theme: selectedThemeIndex });
+                bridge.saveTheme({
+                  themeName: currentTheme.name,
+                  themeId: currentTheme.name,
+                  theme: selectedThemeIndex
+                });
               }
             } catch (_) {}
             alert('Fill saved successfully');
