@@ -353,7 +353,7 @@ meteor,ember,☄|Meteor,fff0c8,ff8226,240a02|Comet Blue,e6f8ff,46c4ff,041a38|Sta
 crown,confetti,♚|Royal Crown,fff6c8,f5b91e,35104f|Queen,fff0fa,ff5cc0,2a0630|Emperor,ffe9d0,e0452b,240703|Winner,effff2,2fd665,04230f
 tentacle,bubble,◉|Kraken,e0fff8,12bfa8,03221f|Alien,f0ffd0,a4f01a,141f02|Demon,ffdada,ef1f3d,1f0207|Eldritch,f0e0ff,9b3df0,110322|pillar,dust,✧|Aurora,e8fff4,34e8a0,06203a|Holy Light,fffff0,ffe27a,3a2f0a|Spirit Aura,e8f1ff,6f9bff,0a1440|Dark Aura,ffe0f4,e0218a,1c0216
 diamond,shard,♦|Diamond,ffffff,9fe3ff,14283c|Pink Diamond,fff5fb,ff85c8,3a0c26|Black Diamond,f4f6ff,6a7390,06070d|Gold Diamond,fffbe6,ffd24a,33230a`;
-var T=[];F.split('\n').forEach((line,f)=>{var p=line.split('|'),h=p[0].split(',');p.slice(1).forEach((q,v)=>{var a=q.split(',');T.push({f:f,v:v,n:a[0],L:'#'+a[1],M:'#'+a[2],D:'#'+a[3],o:h[0],p:h[1],s:h[2]})})});
+var T=[];F.replace(/\r/g,'').split('\n').forEach((line,f)=>{if(!line.trim())return;var p=line.trim().split('|'),h=p[0].split(',');p.slice(1).forEach((q,v)=>{var a=q.trim().split(',');T.push({f:f,v:v,n:a[0],L:'#'+a[1].trim(),M:'#'+a[2].trim(),D:'#'+a[3].trim(),o:h[0],p:h[1],s:h[2]})})});
 var EN=['comet','drop','zoom','open','portal','slash','slide','flip','spin','fade','pixel','bounce'];
 var EX=['shatter','burn','blink','lift','melt','collapse','split','slide','pixel','zoomout'];
 T.forEach((t,i)=>{t.en=EN[(i*5+t.f)%12];t.ex=EX[(i*3+t.f)%10];t.sh=(t.f+t.v)%6;t.ex2=[null,'orbit','smoke','sparkle'][t.v]});
@@ -371,14 +371,7 @@ function banner(t){
   g.setTransform(S,0,0,S,0,0);
   g.clearRect(0,0,W,H);
 
-  g.save();
-  g.strokeStyle = M;
-  g.lineWidth = 2;
-  g.shadowColor = M;
-  g.shadowBlur = 18;
-  roundedRect(g, 10, 10, W - 20, H - 20, 18);
-  g.stroke();
-  g.restore();
+
 
   g.save();
   g.translate(230,110);

@@ -44,23 +44,24 @@ pillar,dust,✧|Aurora,e8fff4,34e8a0,06203a|Holy Light,fffff0,ffe27a,3a2f0a|Spir
 diamond,shard,♦|Diamond,ffffff,9fe3ff,14283c|Pink Diamond,fff5fb,ff85c8,3a0c26|Black Diamond,f4f6ff,6a7390,06070d|Gold Diamond,fffbe6,ffd24a,33230a`;
 
 const T: any[] = [];
-F.split('\n').forEach((line, f) => {
-  const p = line.split('|'), h = p[0].split(',');
+F.replace(/\r/g, '').split('\n').forEach((line, f) => {
+  if (!line.trim()) return;
+  const p = line.trim().split('|'), h = p[0].split(',');
   p.slice(1).forEach((q, v) => {
-    const a = q.split(',');
+    const a = q.trim().split(',');
     T.push({
       f, v,
-      name: a[0],
-      light: '#' + a[1],
-      mid: '#' + a[2],
-      dark: '#' + a[3],
-      L: '#' + a[1],
-      M: '#' + a[2],
-      D: '#' + a[3],
-      o: h[0],
-      p: h[1],
-      s: h[2],
-      symbol: h[2],
+      name: a[0].trim(),
+      light: '#' + a[1].trim(),
+      mid: '#' + a[2].trim(),
+      dark: '#' + a[3].trim(),
+      L: '#' + a[1].trim(),
+      M: '#' + a[2].trim(),
+      D: '#' + a[3].trim(),
+      o: h[0].trim(),
+      p: h[1].trim(),
+      s: h[2].trim(),
+      symbol: h[2].trim(),
       en: ['comet','drop','zoom','open','portal','slash','slide','flip','spin','fade','pixel','bounce'][(f*5+v)%12],
       ex: ['shatter','burn','blink','lift','melt','collapse','split','slide','pixel','zoomout'][(f*3+v)%10],
       sh: (f+v)%6,
