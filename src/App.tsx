@@ -77,6 +77,9 @@ export default function App() {
     const saved = localStorage.getItem('selected_theme_index');
     return saved ? Number(saved) : 0;
   });
+  const [notificationPosition, setNotificationPosition] = useState<'top' | 'center' | 'bottom'>(() => {
+    return (localStorage.getItem('notification_position') as any) || 'top';
+  });
   const currentTheme = NOTIFICATION_THEMES[selectedThemeIndex];
 
   useEffect(() => {
@@ -85,9 +88,13 @@ export default function App() {
       if (bridge && bridge.saveTheme) {
         bridge.saveTheme({ theme: selectedThemeIndex });
       }
+      if (bridge && bridge.savePosition) {
+        bridge.savePosition({ position: notificationPosition });
+      }
     } catch (_) {}
     localStorage.setItem('selected_theme_index', String(selectedThemeIndex));
-  }, [selectedThemeIndex]);
+    localStorage.setItem('notification_position', notificationPosition);
+  }, [selectedThemeIndex, notificationPosition]);
 
   // Installed Apps Dropdown State
   const [isAppsDropdownOpen, setIsAppsDropdownOpen] = useState(false);
@@ -459,6 +466,24 @@ export default function App() {
                   </div>
                 </div>
 
+                <div className="space-y-2 p-3 bg-[#000000] border border-[#2a2442] rounded-xl">
+                  <span className="text-xs font-bold text-purple-200 block mb-2">Notification Position</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['top', 'center', 'bottom'] as const).map(pos => (
+                      <button
+                        key={pos}
+                        onClick={() => setNotificationPosition(pos)}
+                        className={`py-2 text-xs font-semibold rounded-lg border capitalize transition-all ${
+                          notificationPosition === pos
+                            ? 'bg-purple-500/25 text-purple-200 border-purple-500 ring-1 ring-purple-500/40'
+                            : 'bg-[#0e0c14] text-slate-400 hover:text-white border-[#2a2442]'
+                        }`}
+                      >
+                        {pos}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
               </div>
             )}

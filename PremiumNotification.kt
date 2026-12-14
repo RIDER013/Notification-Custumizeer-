@@ -1,5 +1,5 @@
 /*
- PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Selected Theme Persistence.
+ PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with System Notification Cancellation and Position/Theme Support.
 */
 package com.rider.notificationcustomizer
 
@@ -43,6 +43,11 @@ class CustomNotificationListenerService : NotificationListenerService() {
         val app = try {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
         } catch (e: Exception) { "Notification" }
+
+        // Cancel original system notification so it does not appear in the notification bar or shade
+        try {
+            cancelNotification(sbn.key)
+        } catch (e: Exception) {}
 
         // Read user's selected theme from SharedPreferences (ensures selected theme is used, never random)
         val prefs = getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
@@ -102,6 +107,14 @@ class NotificationBridge : Plugin() {
     }
 
     @PluginMethod
+    fun savePosition(call: PluginCall) {
+        val pos = call.getString("position") ?: "top"
+        val prefs = context.getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
+        prefs.edit().putString("selected_position", pos).apply()
+        call.resolve()
+    }
+
+    @PluginMethod
     fun getInstalledApps(call: PluginCall) {
         val apps = org.json.JSONArray()
         try {
@@ -126,7 +139,25 @@ object Overlay {
 
     @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
     fun show(context: Context, app: String, title: String, msg: String, icon: String?, theme: Int, onTap: () -> Unit = {}) {
-        if (!Settings.canDrawOverlays(context)) return
+        if (!Settings.canDrawOverlays(context)) {
+            // Fallback notification so notifications are never lost if overlay permission isn't granted yet
+            try {
+                val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+                val channelId = "fallback_notif_channel"
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val channel = android.app.NotificationChannel(channelId, "HUD Notifications", android.app.NotificationManager.IMPORTANCE_HIGH)
+                    nm.createNotificationChannel(channel)
+                }
+                val builder = android.app.Notification.Builder(context, channelId)
+                    .setContentTitle("$app: $title")
+                    .setContentText(msg)
+                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setAutoCancel(true)
+                nm.notify((System.currentTimeMillis() % 10000).toInt(), builder.build())
+            } catch (e: Exception) {}
+            return
+        }
+
         handler.post {
             val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             handler.removeCallbacksAndMessages(null)
@@ -149,12 +180,19 @@ object Overlay {
             web.loadDataWithBaseURL(null, PAGE, "text/html", "utf-8", null)
 
             val width = context.resources.displayMetrics.widthPixels
+            val prefs = context.getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
+            val pos = prefs.getString("selected_position", "top") ?: "top"
+            val gravity = when (pos) {
+                "center" -> Gravity.CENTER
+                "bottom" -> Gravity.BOTTOM
+                else -> Gravity.TOP
+            }
             val params = WindowManager.LayoutParams(
                 width, width * 220 / 460,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT
-            ).apply { gravity = Gravity.TOP }
+            ).apply { this.gravity = gravity }
             wm.addView(web, params)
             current = web
             handler.postDelayed({ remove(wm) }, 5200)
@@ -246,7 +284,6 @@ function banner(t){
 }
 
 var t0=0,raf=0;
-function put(){x.save();x.setTransform(S,0,0,S,0,0);x.drawImage(off,0,0,W,H);x.restore()}
 function play(i,data,loop,done){
   var themeIdx = data.theme > 0 ? data.theme - 1 : 0;
   th = T[themeIdx % T.length]; info = data; cancelAnimationFrame(raf); t0 = performance.now();
