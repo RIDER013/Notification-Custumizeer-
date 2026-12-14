@@ -1,5 +1,5 @@
 /*
- PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Test Overlay capability and Foreground Service.
+ PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Hardware Acceleration, WebView Timer Resumption, Robust Title Extraction, and Reliable Listener Rebinding.
 */
 package com.rider.notificationcustomizer
 
@@ -7,6 +7,7 @@ import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -14,6 +15,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -26,6 +28,7 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.getcapacitor.BridgeActivity
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
@@ -34,7 +37,7 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import kotlin.math.abs
 
-class CustomNotificationListenerService : NotificationListenerService() {
+class NotifService : NotificationListenerService() {
     override fun onCreate() {
         super.onCreate()
         try {
@@ -66,6 +69,10 @@ class CustomNotificationListenerService : NotificationListenerService() {
         } catch (e: Exception) {}
     }
 
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val n = sbn.notification
         if (sbn.packageName == packageName || sbn.isOngoing) return
@@ -77,18 +84,17 @@ class CustomNotificationListenerService : NotificationListenerService() {
         } catch (e: Exception) { sbn.packageName }
 
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() 
-            ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() 
+            ?: extras.getCharSequence("android.title.big")?.toString()
+            ?: extras.getCharSequence(Notification.EXTRA_TITLE_BIG)?.toString() 
+            ?: extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)?.toString()
             ?: app
+
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() 
+            ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString() 
             ?: ""
 
-        // Cancel original system notification so it does not appear in the notification bar or shade
-        try {
-            cancelNotification(sbn.key)
-        } catch (e: Exception) {}
-
-        // Read user's selected theme from SharedPreferences (ensures selected theme is used, never random)
+        // Read user's selected theme from SharedPreferences
         val prefs = getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
         val selectedTheme = prefs.getInt("selected_theme", 0) + 1
         
@@ -114,6 +120,21 @@ class CustomNotificationListenerService : NotificationListenerService() {
                 intent.send(this, 0, null, null, null, null, o.toBundle())
             } else intent.send()
         } catch (e: PendingIntent.CanceledException) { }
+    }
+}
+
+// Alias for compatibility with workflow manifest if referencing CustomNotificationListenerService
+class CustomNotificationListenerService : NotifService()
+
+class MainActivity : BridgeActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        registerPlugin(NotificationBridge::class.java)
+        super.onCreate(savedInstanceState)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                NotificationListenerService.requestRebind(ComponentName(this, NotifService::class.java))
+            }
+        } catch (e: Exception) {}
     }
 }
 
@@ -187,27 +208,14 @@ class NotificationBridge : Plugin() {
 object Overlay {
     private val handler = Handler(Looper.getMainLooper())
     private var current: WebView? = null
+    private var lastPostTime = 0L
 
     @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
     fun show(context: Context, app: String, title: String, msg: String, icon: String?, theme: Int, onTap: () -> Unit = {}) {
-        if (!Settings.canDrawOverlays(context)) {
-            // Fallback notification so notifications are never lost if overlay permission isn't granted yet
-            try {
-                val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-                val channelId = "fallback_notif_channel"
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    val channel = android.app.NotificationChannel(channelId, "HUD Notifications", android.app.NotificationManager.IMPORTANCE_HIGH)
-                    nm.createNotificationChannel(channel)
-                }
-                val builder = android.app.Notification.Builder(context, channelId)
-                    .setContentTitle("$app: $title")
-                    .setContentText(msg)
-                    .setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .setAutoCancel(true)
-                nm.notify((System.currentTimeMillis() % 10000).toInt(), builder.build())
-            } catch (e: Exception) {}
-            return
-        }
+        val now = System.currentTimeMillis()
+        // Prevent rapid duplicate spam from immediately destroying active WebView before load finishes
+        if (now - lastPostTime < 300 && current != null) return
+        lastPostTime = now
 
         handler.post {
             val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -216,12 +224,17 @@ object Overlay {
 
             val data = JSONObject().put("app", app).put("title", title).put("msg", msg)
                 .put("icon", icon ?: "").put("theme", theme).toString()
+            
             val web = WebView(context)
             web.setBackgroundColor(Color.TRANSPARENT)
             web.setLayerType(View.LAYER_TYPE_HARDWARE, null)
             web.settings.javaScriptEnabled = true
+            web.settings.domStorageEnabled = true
+            
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
+                    view.onResume()
+                    view.resumeTimers()
                     view.evaluateJavascript("show($data)", null)
                 }
             }
@@ -229,6 +242,9 @@ object Overlay {
                 if (e.action == MotionEvent.ACTION_UP) { onTap(); remove(wm) }
                 true
             }
+            
+            web.onResume()
+            web.resumeTimers()
             web.loadDataWithBaseURL(null, PAGE, "text/html", "utf-8", null)
 
             val width = context.resources.displayMetrics.widthPixels
@@ -239,20 +255,34 @@ object Overlay {
                 "bottom" -> Gravity.BOTTOM
                 else -> Gravity.TOP
             }
+            val flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                        WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+
             val params = WindowManager.LayoutParams(
                 width, width * 220 / 460,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                flags,
                 PixelFormat.TRANSLUCENT
             ).apply { this.gravity = gravity }
-            wm.addView(web, params)
-            current = web
-            handler.postDelayed({ remove(wm) }, 5200)
+
+            try {
+                wm.addView(web, params)
+                current = web
+                handler.postDelayed({ remove(wm) }, 5500)
+            } catch (e: Exception) {}
         }
     }
 
     private fun remove(wm: WindowManager) {
-        current?.let { if (it.isAttachedToWindow) wm.removeView(it); it.destroy() }
+        current?.let { 
+            try {
+                if (it.isAttachedToWindow) wm.removeView(it)
+            } catch (_: Exception) {}
+            try {
+                it.destroy()
+            } catch (_: Exception) {}
+        }
         current = null
     }
 }
