@@ -26,6 +26,9 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.util.Log
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.getcapacitor.BridgeActivity
@@ -219,6 +222,12 @@ object Overlay {
             web.settings.javaScriptEnabled = true
             web.settings.domStorageEnabled = true
             
+            web.webChromeClient = object : WebChromeClient() {
+                override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                    Log.e("RIDER-Notification", "JS ${message.message()} at line ${message.lineNumber()}: ${message.sourceId()}")
+                    return true
+                }
+            }
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     view.onResume()
@@ -258,7 +267,10 @@ object Overlay {
                 wm.addView(web, params)
                 current = web
                 handler.postDelayed({ remove(wm) }, 5500)
-            } catch (e: Exception) {}
+            } catch (e: Exception) {
+                Log.e("RIDER-Notification", "Unable to attach notification overlay", e)
+                try { web.destroy() } catch (_: Exception) {}
+            }
         }
     }
 
@@ -391,6 +403,9 @@ function play(i,data,loop,done){
   }, 16);
 }
 
+function put(){
+  x.drawImage(off,0,0,W,H);
+}
 function show(d){var go=()=>{var themeIdx = d.theme > 0 ? d.theme - 1 : 0;var i = themeIdx;play(i,d,false)};
  if(d.icon){var im=new Image();im.onload=()=>{iconImg=im;go()};im.onerror=()=>{iconImg=null;go()};im.src=d.icon}else{iconImg=null;go()}}
 </script>"""
