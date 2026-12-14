@@ -280,6 +280,7 @@ var off=document.createElement('canvas');off.width=W*S;off.height=H*S;var g=off.
 var clamp=v=>Math.max(0,Math.min(1,v)),out=v=>1-Math.pow(1-clamp(v),3),back=v=>{v=clamp(v)-1;return 1+v*v*(2.7*v+1.7)};
 var rnd=i=>{var s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 var path=(o,p)=>{o.beginPath();p.forEach((q,i)=>i?o.lineTo(q[0],q[1]):o.moveTo(q[0],q[1]));o.closePath()};
+var roundedRect=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()};
 var lg=(o,a,b,d,e,s)=>{var l=o.createLinearGradient(a,b,d,e);s.forEach((q,i)=>l.addColorStop(i/(s.length-1),q));return l};
 var fit=(s,max)=>{s=String(s||'').replace(/\s+/g,' ');if(g.measureText(s).width<=max)return s;while(s&&g.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'};
 
@@ -338,8 +339,7 @@ function banner(t){
   g.lineWidth = 2;
   g.shadowColor = M;
   g.shadowBlur = 18;
-  g.beginPath();
-  g.roundRect(10, 10, W - 20, H - 20, 18);
+  roundedRect(g, 10, 10, W - 20, H - 20, 18);
   g.fill();
   g.stroke();
   g.restore();
