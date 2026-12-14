@@ -421,7 +421,11 @@ function play(i,data,loop,done){
 }
 
 function put(){
-  x.drawImage(off,0,0,W,H);
+  x.save();
+  x.setTransform(1,0,0,1,0,0);
+  x.clearRect(0,0,c.width,c.height);
+  x.drawImage(off,0,0);
+  x.restore();
 }
 function show(d){var go=()=>{var themeIdx = d.theme > 0 ? d.theme - 1 : 0;var i = themeIdx;play(i,d,false)};
  if(d.icon){var im=new Image();im.onload=()=>{iconImg=im;go()};im.onerror=()=>{iconImg=null;go()};im.src=d.icon}else{iconImg=null;go()}}
