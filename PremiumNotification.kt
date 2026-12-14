@@ -1,5 +1,5 @@
 /*
- PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with System Notification Cancellation and Position/Theme Support.
+ PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Visible Glassmorphism Card Background and Reliable Overlay Rendering.
 */
 package com.rider.notificationcustomizer
 
@@ -235,8 +235,7 @@ laser,pixel,◎|Laser Show,e6fff0,1dff7a,021a10|Plasma,ffe6ff,ff2ef2,1f0230|Ion 
 hex,star,⬢|Energy Shield,e0fbff,27c7ff,041c33|Force Field,efffd8,9dff2f,142b02|Aegis,fff4cc,ffbe2e,2b1c02|Void Shield,eee4ff,8456ff,0e0526
 meteor,ember,☄|Meteor,fff0c8,ff8226,240a02|Comet Blue,e6f8ff,46c4ff,041a38|Star Fall,fffde6,ffe066,221c3d|Dark Matter,f2dcff,a234e8,0b0214
 crown,confetti,♚|Royal Crown,fff6c8,f5b91e,35104f|Queen,fff0fa,ff5cc0,2a0630|Emperor,ffe9d0,e0452b,240703|Winner,effff2,2fd665,04230f
-tentacle,bubble,◉|Kraken,e0fff8,12bfa8,03221f|Alien,f0ffd0,a4f01a,141f02|Demon,ffdada,ef1f3d,1f0207|Eldritch,f0e0ff,9b3df0,110322
-pillar,dust,✧|Aurora,e8fff4,34e8a0,06203a|Holy Light,fffff0,ffe27a,3a2f0a|Spirit Aura,e8f1ff,6f9bff,0a1440|Dark Aura,ffe0f4,e0218a,1c0216
+tentacle,bubble,◉|Kraken,e0fff8,12bfa8,03221f|Alien,f0ffd0,a4f01a,141f02|Demon,ffdada,ef1f3d,1f0207|Eldritch,f0e0ff,9b3df0,110322|pillar,dust,✧|Aurora,e8fff4,34e8a0,06203a|Holy Light,fffff0,ffe27a,3a2f0a|Spirit Aura,e8f1ff,6f9bff,0a1440|Dark Aura,ffe0f4,e0218a,1c0216
 diamond,shard,♦|Diamond,ffffff,9fe3ff,14283c|Pink Diamond,fff5fb,ff85c8,3a0c26|Black Diamond,f4f6ff,6a7390,06070d|Gold Diamond,fffbe6,ffd24a,33230a`;
 var T=[];F.split('\n').forEach((line,f)=>{var p=line.split('|'),h=p[0].split(',');p.slice(1).forEach((q,v)=>{var a=q.split(',');T.push({f:f,v:v,n:a[0],L:'#'+a[1],M:'#'+a[2],D:'#'+a[3],o:h[0],p:h[1],s:h[2]})})});
 var EN=['comet','drop','zoom','open','portal','slash','slide','flip','spin','fade','pixel','bounce'];
@@ -259,8 +258,27 @@ function ornament(o,t){
 }
 
 function banner(t){
-  var L=th.L,M=th.M,D=th.D;g.setTransform(S,0,0,S,0,0);g.clearRect(0,0,W,H);
-  g.save();g.translate(230,110);g.scale(.9,.9);g.translate(-230,-110);
+  var L=th.L,M=th.M,D=th.D;
+  g.setTransform(S,0,0,S,0,0);
+  g.clearRect(0,0,W,H);
+
+  // Draw sleek glassmorphism card background so notification is 100% visible and never invisible over other apps
+  g.save();
+  g.fillStyle = 'rgba(12, 10, 20, 0.96)';
+  g.strokeStyle = M;
+  g.lineWidth = 2;
+  g.shadowColor = M;
+  g.shadowBlur = 18;
+  g.beginPath();
+  g.roundRect(10, 10, W - 20, H - 20, 18);
+  g.fill();
+  g.stroke();
+  g.restore();
+
+  g.save();
+  g.translate(230,110);
+  g.scale(.9,.9);
+  g.translate(-230,-110);
   if(th.ex2&&th.ex2!=th.o)ornament(th.ex2,t);ornament(th.o,t);
 
   var k=back((t-.4)/.4);
