@@ -272,23 +272,43 @@ export default function App() {
                     );
                   })}
                 </div>
-                <div className="pt-2 border-t border-[#2a2442] flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsAppsDropdownOpen(false)}
-                    className="px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-[#0e0c14] text-slate-400 hover:text-white border border-[#2a2442]"
-                  >
-                    Cancel
-                  </button>
+                <div className="pt-2 border-t border-[#2a2442] flex justify-between items-center">
                   <button
                     type="button"
                     onClick={() => {
-                      setIsAppsDropdownOpen(false);
+                      try {
+                        const bridge = (window as any).Capacitor?.Plugins?.NotificationBridge;
+                        if (bridge && bridge.testOverlay) {
+                          bridge.testOverlay();
+                        } else {
+                          alert('Test overlay is available on the installed Android app.');
+                        }
+                      } catch (_) {
+                        alert('Test overlay is available on the installed Android app.');
+                      }
                     }}
-                    className="px-4 py-1.5 text-[11px] font-bold rounded-lg bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-md shadow-purple-900/40"
+                    className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg bg-purple-600/30 text-purple-300 hover:bg-purple-600/50 border border-purple-500/50"
                   >
-                    Done
+                    Test Native
                   </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsAppsDropdownOpen(false)}
+                      className="px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-[#0e0c14] text-slate-400 hover:text-white border border-[#2a2442]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAppsDropdownOpen(false);
+                      }}
+                      className="px-4 py-1.5 text-[11px] font-bold rounded-lg bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-md shadow-purple-900/40"
+                    >
+                      Done
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

@@ -1,5 +1,5 @@
 /*
- PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with setInterval Animation Loop for Background WebViews.
+ PremiumNotification.kt : Dynamic Multi-Style HUD Notification Service with Test Overlay capability and Foreground Service.
 */
 package com.rider.notificationcustomizer
 
@@ -22,6 +22,7 @@ import android.service.notification.StatusBarNotification
 import android.util.Base64
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -34,15 +35,53 @@ import java.io.ByteArrayOutputStream
 import kotlin.math.abs
 
 class CustomNotificationListenerService : NotificationListenerService() {
+    override fun onCreate() {
+        super.onCreate()
+        try {
+            val channelId = "rider_hud_fg_channel"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = android.app.NotificationChannel(
+                    channelId,
+                    "HUD Active Service",
+                    android.app.NotificationManager.IMPORTANCE_LOW
+                )
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+                nm.createNotificationChannel(channel)
+            }
+            val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(this, channelId)
+                    .setContentTitle("Rider Notification HUD Active")
+                    .setContentText("Listening for incoming notifications")
+                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .build()
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(this)
+                    .setContentTitle("Rider Notification HUD Active")
+                    .setContentText("Listening for incoming notifications")
+                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .build()
+            }
+            startForeground(1001, notification)
+        } catch (e: Exception) {}
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val n = sbn.notification
         if (sbn.packageName == packageName || sbn.isOngoing) return
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
-        val title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return
-        val text = n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+        
+        val extras = n.extras
         val app = try {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
-        } catch (e: Exception) { "Notification" }
+        } catch (e: Exception) { sbn.packageName }
+
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() 
+            ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() 
+            ?: app
+        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() 
+            ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString() 
+            ?: ""
 
         // Cancel original system notification so it does not appear in the notification bar or shade
         try {
@@ -115,6 +154,18 @@ class NotificationBridge : Plugin() {
     }
 
     @PluginMethod
+    fun testOverlay(call: PluginCall) {
+        try {
+            val prefs = context.getSharedPreferences("NotificationPrefs", Context.MODE_PRIVATE)
+            val selectedTheme = prefs.getInt("selected_theme", 0) + 1
+            Overlay.show(context, "Test App", "Test Title", "This is a test notification overlay!", null, selectedTheme) {}
+            call.resolve()
+        } catch (e: Exception) {
+            call.reject("Test overlay failed: ${e.message}")
+        }
+    }
+
+    @PluginMethod
     fun getInstalledApps(call: PluginCall) {
         val apps = org.json.JSONArray()
         try {
@@ -167,6 +218,7 @@ object Overlay {
                 .put("icon", icon ?: "").put("theme", theme).toString()
             val web = WebView(context)
             web.setBackgroundColor(Color.TRANSPARENT)
+            web.setLayerType(View.LAYER_TYPE_HARDWARE, null)
             web.settings.javaScriptEnabled = true
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
